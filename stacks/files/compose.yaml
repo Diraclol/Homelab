@@ -1,4 +1,4 @@
-# FileBrowser Quantum (maintained fork of FileBrowser) — staged next to the legacy "filebrowser" stack.
+# FileBrowser Quantum (maintained fork of FileBrowser) — the homelab file app (replaced the legacy "filebrowser" stack on 2026-12-06).
 # Docs: /var/home/jguy/homelab/docs/FILES-QUANTUM.md
 #
 # Secrets: none in this file or in config.yaml. The env_file below provides FILES_USER / FILES_PASSWORD;
@@ -50,8 +50,7 @@ services:
       - { type: bind, source: /var/home/jguy/Workspace, target: /srv/home/Workspace, bind: { create_host_path: false } }
       - { type: bind, source: /var/home/jguy/fx504-snapshot.sh, target: /srv/home/fx504-snapshot.sh, read_only: true, bind: { create_host_path: false } }
 
-      # --- source "Storage" (read-only). Immich and SteamLibrary are deliberately NOT mounted. ---
-      - { type: bind, source: /var/mnt/storage/backups, target: /srv/storage/Backups, read_only: true, bind: { create_host_path: false } }
+      # --- source "Storage" (read-only): Models only. Backups (contain secret-bearing archives), Immich and SteamLibrary are deliberately NOT mounted. ---
       - { type: bind, source: /var/mnt/storage/models, target: /srv/storage/Models, read_only: true, bind: { create_host_path: false } }
     security_opt:
       - no-new-privileges:true

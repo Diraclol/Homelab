@@ -35,12 +35,12 @@
 
 ## WHAT'S RUNNING
 
-**11 containers across 8 stacks** — `caddy`, `dockge`, `filebrowser`, `freellmapi`, `glances`, `homepage`, `immich`, `moonlight-web`
+**11 containers across 8 stacks** — `caddy`, `dockge`, `files`, `freellmapi`, `glances`, `homepage`, `immich`, `moonlight-web`
 
 | Service | URL | Port |
 |---|---|---|
 | Homepage | `home.fx504.duckdns.org` | 3001 |
-| FileBrowser | `filebrowser.fx504.duckdns.org` | 8085 |
+| Files (FileBrowser Quantum) | `files.fx504.duckdns.org` (old `filebrowser.` redirects) | 8086 |
 | FreeLLMAPI | `llm.fx504.duckdns.org` | 8082 |
 | Immich | `photos.fx504.duckdns.org` | 2283 |
 | Dockge | `dockge.fx504.duckdns.org` | 5001 |
@@ -107,6 +107,7 @@ Desktop, and is driving the TV. No app install, no account, no password.
 | Dec 6 | **Cleanup** — Hermes WebUI removed (data archived to `/var/mnt/storage/backups/cleanup-2026-12-06/`), n8n image and unused images/build cache pruned (~10 GB). RustDesk evaluated as Sunshine replacement: self-hosted web client is Server Pro only, so Sunshine + moonlight-web stay. |
 | Dec 6 | **FileBrowser** upgraded to v2.63.23 (original project archived 2026-09-01), runs as uid 1000, organized mounts, dotfile deny rule. **FileBrowser Quantum** trial deployed side-by-side at `files.fx504.duckdns.org` (indexed search, per-folder mounts, dot-paths denied) — see [FILES-QUANTUM.md](FILES-QUANTUM.md). Task 001 (dashboard migration) queued and gated — see [tasks/001-dashboard-migration.md](tasks/001-dashboard-migration.md). |
 | Dec 6 | **OpenCode desktop control** — kwin-mcp via a dedicated `desktop` agent (screenshots + input through KWin, no root); other agents denied. See [DESKTOP-CONTROL.md](DESKTOP-CONTROL.md) |
+| Dec 6 | **Old FileBrowser retired** — Quantum (`files`) is the file app; `filebrowser.fx504.duckdns.org` 302-redirects to `files.`; old stack archived to `/var/mnt/storage/backups/cleanup-2026-12-06/filebrowser-stack-retired.tgz`. `files-deny-hidden.timer` (systemd/) re-applies dot-path deny rules every minute (installed 2026-12-06). Storage/Backups un-mounted from Quantum (secret-bearing archives). |
 
 ---
 

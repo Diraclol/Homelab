@@ -49,7 +49,7 @@ server:
           - folderName: __pycache__
             viewable: true
 
-    - path: /srv/storage                           # Backups/ + Models/ (mounted :ro)
+    - path: /srv/storage                           # Models/ (mounted :ro); Backups deliberately not mounted (secret-bearing archives)
       name: Storage
       config:
         defaultEnabled: true

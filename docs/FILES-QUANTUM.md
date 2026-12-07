@@ -1,6 +1,6 @@
 # FileBrowser Quantum ("files"), staged 2026-12-06
 
-**Status:** running and verified on fx504 at `127.0.0.1:8086`, alongside the legacy FileBrowser (untouched, `127.0.0.1:8085`). Caddy isn't routing to it yet.
+**Status:** running and verified on fx504 at `127.0.0.1:8086`, served at `https://files.fx504.duckdns.org`. The legacy FileBrowser was retired on 2026-12-06 (`filebrowser.fx504.duckdns.org` redirects here).
 **Why:** upstream FileBrowser was archived on 2026-09-01 and gets no more security fixes. Quantum is the maintained fork, adds indexed search across several sources, and has a clearer layout.
 
 ## What's deployed
@@ -32,7 +32,7 @@
 2. **Config rules.** Every source has `folderStartsWith: "."` and `fileStartsWith: "."`. Dot-paths don't appear in the index, listings or search, or through the resources, preview and metadata APIs. This holds even when the user turns on the "show hidden files" preference (tested).
 3. **Access rules from `deny-hidden.py --apply`.** The script adds a DenyAll rule for every dot-path the container can see: 322 today, all in Home (`.git` folders, `.env` files, agent config folders, `.github`, node_modules dotfiles). A rule on a folder covers everything inside it. This layer is needed because in v2.1.0 the download endpoints (`/api/resources/download`, `/api/raw`, `/api/resources/view`) only check access rules and ignore layer 2. Before the rules existed I confirmed that `homelab/.git/` downloaded as a 960 KB zip and `homelab/stacks/caddy/.env` could be read by exact URL. That was 14 leaks out of 92 probes; after the rules there were 0.
 
-**Remaining gap:** a dot-file created after the script last ran is hidden from listings and search straight away, but can be downloaded by its exact path until `./deny-hidden.py --apply` runs again (I tested this). Run the script after creating repos or `.env` files, or schedule it (see Operations). It's idempotent and does a dry run unless you pass `--apply`.
+**Remaining gap (verified 2026-12-06, broader than first thought):** until `deny-hidden.py --apply` has run, a NEW dot-file/dot-folder is hidden from listings and search, but an authenticated session can still get it via exact-path download/raw/view, file-watcher, single- or multi-file zip, server-side copy into Drive, and inside ANY ancestor-folder zip/tar.gz (no file name needed). Mitigation: the user timer `files-deny-hidden.timer` (installed 2026-12-06) runs the script **every minute**, so the window is at most ~1 minute. Note: user timers only run while jguy's user manager is running (Linger=no). The upstream bug (download endpoints ignore hidden-file rules) is worth reporting to the Quantum project privately.
 
 I didn't use the documented global rule (`folderPath: "/"` with `ignoreHidden: true`). In v2.1.0 that rule makes every non-root folder count as excluded for API calls, which stops the index from refreshing when you open a folder.
 
@@ -74,7 +74,7 @@ I didn't use the documented global rule (`folderPath: "/"` with `ignoreHidden: t
 
 ## Operations
 - **Start or restart from the host CLI:** `cd /var/mnt/storage/docker/stacks/files && docker compose up -d`. Dockge's container can't read the `env_file` path.
-- **Hidden-path rules:** `./deny-hidden.py` shows what's missing; `./deny-hidden.py --apply` adds the rules. To run it automatically, an optional user timer (not installed) would be `~/.config/systemd/user/files-deny-hidden.{service,timer}` with `ExecStart=/var/mnt/storage/docker/stacks/files/deny-hidden.py --apply` and `OnUnitActiveSec=15min`. Linger is off, so it would only run while `jguy` is logged in.
+- **Hidden-path rules:** `./deny-hidden.py` shows what's missing; `./deny-hidden.py --apply` adds the rules. It runs automatically every minute via the installed user timer `files-deny-hidden.timer` (unit files in `systemd/`).
 - **Password manager:** copy the password from `files.env` into the password manager, as the house rule says.
 
 ## Cut-over plan
@@ -92,4 +92,6 @@ I didn't use the documented global rule (`folderPath: "/"` with `ignoreHidden: t
    - Point `filebrowser.fx504.duckdns.org` at `127.0.0.1:8086`, or redirect it to `files.`.
    - Remove the old tile and archive `stacks/filebrowser/data/`.
    - Update `STATE.md`.
-5. **Rollback:** run `docker compose down` in `stacks/files`. The legacy stack was never changed.
+5. **Rollback:** the legacy stack is archived at `/var/mnt/storage/backups/cleanup-2026-12-06/filebrowser-stack-retired.tgz`; restoring it means extracting that to `/var/mnt/storage/docker/stacks/filebrowser`, pulling `filebrowser/filebrowser:v2.63.23` again, `docker compose up -d`, and pointing the Caddy `@filebrowser` route back at `127.0.0.1:8085`. Cut-over steps 1–4 above are done (2026-12-06).
+
+**Change 2026-12-06 (after verification):** `Storage/Backups` is no longer mounted — the backups tree holds secret-bearing archives (old `.env` files inside `.tgz`), which the dot-path rules cannot catch. Storage now shows only `Models/` (read-only). Backups are not mounted on purpose.

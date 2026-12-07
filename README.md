@@ -24,7 +24,7 @@ reachable from anywhere over Tailscale with nothing exposed to the public intern
 | `glances` | Glances | Host monitoring |
 | `homepage` | Homepage | Service dashboard with live status |
 | `immich` | Immich + Postgres + Redis + ML | Self-hosted photo library (replaces Google Photos) |
-| `filebrowser` | FileBrowser | Web-based file manager for uploads and edits |
+| `files` | FileBrowser Quantum | File manager with indexed search across Drive, Home and Storage (replaced FileBrowser 2026-12-06) |
 | `llamacpp` | llama.cpp server (staged) | Local GGUF model for OpenCode, tier 1 (see docs/OPENCODE-MIGRATION.md) |
 | `moonlight-web` | Moonlight Web + Sunshine | Browser-based game/desktop streaming |
 

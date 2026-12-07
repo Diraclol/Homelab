@@ -68,7 +68,7 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 
 	@filebrowser host filebrowser.fx504.duckdns.org
 	handle @filebrowser {
-		reverse_proxy 127.0.0.1:8085
+		redir https://files.fx504.duckdns.org/ 302
 	}
 
 

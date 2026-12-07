@@ -1,0 +1,6 @@
+[Unit]
+Description=FileBrowser Quantum: deny access to any new dot-file/dot-folder (download endpoints ignore hidden-file rules)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /var/mnt/storage/docker/stacks/files/deny-hidden.py --apply

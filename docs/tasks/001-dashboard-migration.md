@@ -18,7 +18,7 @@ The user picks the dashboard; nothing is switched without their OK.
 
 ## Phase 0 — Inventory (read-only)
 1. Read every file in `/var/mnt/storage/docker/stacks/homepage/config/` (services.yaml, widgets.yaml, settings.yaml, docker.yaml, bookmarks.yaml) and the compose file.
-2. Produce a table: every tile/widget → data source (Glances `127.0.0.1:61208`, Immich widget, Docker container status, siteMonitor URLs, Sunshine, FileBrowser, FreeLLMAPI, web-orch).
+2. Produce a table: every tile/widget → data source (Glances `127.0.0.1:61208`, Immich widget, Docker container status, siteMonitor URLs, Sunshine, Files (FileBrowser Quantum), FreeLLMAPI, web-orch).
 3. Note what must survive the move (links, status dots, Immich stats, Glances CPU/RAM/temps/disks).
 
 ## Phase 1 — Compare (use /sidequest, one per candidate, in parallel)
