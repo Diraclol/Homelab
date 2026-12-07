@@ -84,6 +84,12 @@
         skipTlsVerify: true
         statusStyle: dot
 
+    - FileBrowser:
+        icon: mdi-folder-open
+        href: https://filebrowser.example.duckdns.org
+        description: File manager
+        server: local
+        container: filebrowser
     - Moonlight Web:
         icon: /images/moonlight.png
         href: https://tv.example.duckdns.org

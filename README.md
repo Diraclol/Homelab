@@ -25,8 +25,8 @@ reachable from anywhere over Tailscale with nothing exposed to the public intern
 | `homepage` | Homepage | Service dashboard with live status |
 | `immich` | Immich + Postgres + Redis + ML | Self-hosted photo library (replaces Google Photos) |
 | `filebrowser` | FileBrowser | Web-based file manager for uploads and edits |
+| `llamacpp` | llama.cpp server (staged) | Local GGUF model for OpenCode, tier 1 (see docs/OPENCODE-MIGRATION.md) |
 | `moonlight-web` | Moonlight Web + Sunshine | Browser-based game/desktop streaming |
-| `hermes-webui` | Hermes WebUI | LLM chat with LaTeX (connected to FreeLLMAPI) |
 
 ## Design in one paragraph
 

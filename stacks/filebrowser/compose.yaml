@@ -1,0 +1,11 @@
+services:
+  filebrowser:
+    image: filebrowser/filebrowser:v2.30.0
+    container_name: filebrowser
+    restart: unless-stopped
+    volumes:
+      - /var/mnt/storage/drive:/srv
+      - ./data/filebrowser.db:/database/filebrowser.db:rw
+      - ./data/config.json:/.filebrowser.json
+    ports:
+      - "127.0.0.1:8085:80"
