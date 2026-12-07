@@ -72,6 +72,11 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 	}
 
 
+	@files host files.fx504.duckdns.org
+	handle @files {
+		reverse_proxy 127.0.0.1:8086
+	}
+
 	handle {
 		redir https://home.fx504.duckdns.org{uri}
 	}

@@ -105,6 +105,7 @@ Desktop, and is driving the TV. No app install, no account, no password.
 | Sep 4 | **Loopback binding** — every published port now binds 127.0.0.1; only Caddy reaches services. Homepage joined the `ai` network to reach Ollama by name. Immich pinned to v3.1.0. |
 | Oct 17 | **Hermes WebUI redeployed** — connected to FreeLLMAPI gateway, loopback binding, `@hermes` route in Caddyfile (inside wildcard block to avoid DNS-01 challenge). See [archive-HERMES_ARCHITECTURE.md](archive-HERMES_ARCHITECTURE.md) |
 | Dec 6 | **Cleanup** — Hermes WebUI removed (data archived to `/var/mnt/storage/backups/cleanup-2026-12-06/`), n8n image and unused images/build cache pruned (~10 GB). RustDesk evaluated as Sunshine replacement: self-hosted web client is Server Pro only, so Sunshine + moonlight-web stay. |
+| Dec 6 | **FileBrowser** upgraded to v2.63.23 (original project archived 2026-09-01), runs as uid 1000, organized mounts, dotfile deny rule. **FileBrowser Quantum** trial deployed side-by-side at `files.fx504.duckdns.org` (indexed search, per-folder mounts, dot-paths denied) — see [FILES-QUANTUM.md](FILES-QUANTUM.md). Task 001 (dashboard migration) queued and gated — see [tasks/001-dashboard-migration.md](tasks/001-dashboard-migration.md). |
 
 ---
 

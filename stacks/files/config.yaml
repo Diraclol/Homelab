@@ -1,0 +1,83 @@
+# FileBrowser Quantum — fx504 "files" stack (/var/mnt/storage/docker/stacks/files)
+# Image: gtstef/filebrowser:2.1.0-stable. Reference: frontend/public/config.generated.yaml at that tag.
+#
+# NO SECRETS IN THIS FILE. "${FILES_PASSWORD}" is expanded by FileBrowser at startup from the
+# container environment (compose env_file -> /var/home/jguy/.config/secrets/files.env, mode 600).
+# Because the value is not blank/"admin", the admin password is re-applied on every start:
+# to rotate it, edit files.env and `docker compose up -d --force-recreate`.
+#
+# Hidden-path protection (see homelab/docs/FILES-QUANTUM.md):
+#   1. compose never mounts Home's top-level dot-entries (.ssh, .config, .local, .cache, .steam, ...)
+#   2. the rules below drop every dot-file/dot-folder from the index, listings, search and the
+#      resources/preview API (a dot-folder also hides everything under it)
+#   3. deny-hidden.py adds a DenyAll access rule per remaining dot-path (homelab/.git, *.env, ...),
+#      which is what the download/raw/stream/archive/upload endpoints enforce.
+# Rules use folderStartsWith/fileStartsWith "." instead of the documented global
+# `folderPath: "/" + ignoreHidden: true`, because in v2.1.0 a folderPath "/" rule makes every
+# non-root folder count as "excluded" for API calls (breaks on-browse index refresh).
+
+server:
+  cacheDir: /home/filebrowser/data/cache          # previews + search index (cache/sql/index_all.db)
+  cacheDirMaxSizeMB: 1024                          # cap the preview cache at 1 GiB
+  numImageProcessors: 2                            # laptop-friendly preview concurrency (default 4)
+  database:
+    path: /home/filebrowser/data/database.sqlite   # users, settings, access rules, shares
+  logging:
+    - levels: "info|warning|error"
+      apiLevels: "warning|error"                   # don't log every API call (file paths) at info
+  sources:
+    - path: /srv/drive                             # /var/mnt/storage/drive (Inbox/ uploads, Outbox/ deliverables)
+      name: Drive
+      config:
+        defaultEnabled: true
+        rules:
+          - folderStartsWith: "."
+          - fileStartsWith: "."
+
+    - path: /srv/home                              # non-hidden top-level entries of /var/home/jguy
+      name: Home
+      config:
+        defaultEnabled: true
+        private: true                              # no public share links straight out of Home
+        rules:
+          - folderStartsWith: "."                  # .git, .claude, .github, .venv ...
+          - fileStartsWith: "."                    # .env, .gitignore, .editorconfig ...
+          - folderName: node_modules               # browsable, but kept out of the search index
+            viewable: true
+          - folderName: venv
+            viewable: true
+          - folderName: __pycache__
+            viewable: true
+
+    - path: /srv/storage                           # Backups/ + Models/ (mounted :ro)
+      name: Storage
+      config:
+        defaultEnabled: true
+        readOnly: true
+        private: true
+        rules:
+          - folderStartsWith: "."
+          - fileStartsWith: "."
+
+auth:
+  methods:
+    noauth: false
+    password:
+      enabled: true
+      signup: false
+      minLength: 12
+      adminUsername: jguy
+      adminPassword: "${FILES_PASSWORD}"
+    passkey:
+      enabled: false
+
+http:
+  port: 80
+  disableWebDAV: true                              # not needed; smaller attack surface
+  externalUrl: "https://files.fx504.duckdns.org"   # used for share links
+  trustProxyHeaders: true                          # Caddy sets X-Forwarded-Proto/For (Secure cookies, real client IP)
+  trustedProxies:
+    - "172.16.0.0/12"                              # Caddy (host network) arrives via the docker bridge gateway
+
+frontend:
+  name: "fx504 Files"

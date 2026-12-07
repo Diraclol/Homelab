@@ -1,0 +1,70 @@
+# FileBrowser Quantum (maintained fork of FileBrowser) — staged next to the legacy "filebrowser" stack.
+# Docs: /var/home/jguy/homelab/docs/FILES-QUANTUM.md
+#
+# Secrets: none in this file or in config.yaml. The env_file below provides FILES_USER / FILES_PASSWORD;
+# config.yaml references ${FILES_PASSWORD}. Start/restart from the host CLI
+# (`docker compose up -d` in this directory): Dockge's container cannot read the secrets path.
+#
+# Every source bind uses create_host_path: false, so a missing host folder makes `up` fail instead of
+# Docker silently creating a root-owned directory on the host.
+
+services:
+  files:
+    image: gtstef/filebrowser:2.1.0-stable   # digest sha256:17de8d0ac6a6bcfd5ef9aca43d6c0aa2fd031a07d6ee9b8a3b7c6c646efe35bf
+    container_name: files
+    restart: unless-stopped
+    user: "1000:1000"                          # files created via the UI/API are owned by jguy
+    env_file:
+      - /var/home/jguy/.config/secrets/files.env
+    environment:
+      FILEBROWSER_CONFIG: /home/filebrowser/config/config.yaml
+      TZ: America/Toronto
+    ports:
+      - "127.0.0.1:8086:80"                    # loopback only; Caddy proxies files.fx504.duckdns.org here
+    tmpfs:
+      # Root-owned (0755), empty in-memory roots for the multi-folder sources: bind mountpoints are
+      # created here (never on the host), and the app (uid 1000) cannot create stray items in them.
+      - /srv/home:mode=0755,size=1m
+      - /srv/storage:mode=0755,size=1m
+    volumes:
+      - ./config.yaml:/home/filebrowser/config/config.yaml:ro
+      - ./data:/home/filebrowser/data          # database.sqlite + cache/ (search index, previews)
+
+      # --- source "Drive" (read-write) ---
+      - { type: bind, source: /var/mnt/storage/drive, target: /srv/drive, bind: { create_host_path: false } }
+
+      # --- source "Home" (read-write): every NON-hidden top-level entry of /var/home/jguy, bound one by one.
+      # Dot-entries (.ssh, .config, .local, .cache, .steam, .docker, .bashrc, .claude*, ...) are never
+      # mounted, so they do not exist inside the container at all. Add new top-level folders here.
+      - { type: bind, source: /var/home/jguy/Desktop, target: /srv/home/Desktop, bind: { create_host_path: false } }
+      - { type: bind, source: /var/home/jguy/Diraclol.github.io, target: /srv/home/Diraclol.github.io, bind: { create_host_path: false } }
+      - { type: bind, source: /var/home/jguy/Documents, target: /srv/home/Documents, bind: { create_host_path: false } }
+      - { type: bind, source: /var/home/jguy/Downloads, target: /srv/home/Downloads, bind: { create_host_path: false } }
+      - { type: bind, source: /var/home/jguy/homelab, target: /srv/home/homelab, bind: { create_host_path: false } }
+      - { type: bind, source: /var/home/jguy/Music, target: /srv/home/Music, bind: { create_host_path: false } }
+      - { type: bind, source: /var/home/jguy/Pictures, target: /srv/home/Pictures, bind: { create_host_path: false } }
+      - { type: bind, source: /var/home/jguy/Projects, target: /srv/home/Projects, bind: { create_host_path: false } }
+      - { type: bind, source: /var/home/jguy/Public, target: /srv/home/Public, bind: { create_host_path: false } }
+      - { type: bind, source: /var/home/jguy/Templates, target: /srv/home/Templates, bind: { create_host_path: false } }
+      - { type: bind, source: /var/home/jguy/Videos, target: /srv/home/Videos, bind: { create_host_path: false } }
+      - { type: bind, source: /var/home/jguy/Workspace, target: /srv/home/Workspace, bind: { create_host_path: false } }
+      - { type: bind, source: /var/home/jguy/fx504-snapshot.sh, target: /srv/home/fx504-snapshot.sh, read_only: true, bind: { create_host_path: false } }
+
+      # --- source "Storage" (read-only). Immich and SteamLibrary are deliberately NOT mounted. ---
+      - { type: bind, source: /var/mnt/storage/backups, target: /srv/storage/Backups, read_only: true, bind: { create_host_path: false } }
+      - { type: bind, source: /var/mnt/storage/models, target: /srv/storage/Models, read_only: true, bind: { create_host_path: false } }
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:                               # same probe as the image's built-in HEALTHCHECK
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

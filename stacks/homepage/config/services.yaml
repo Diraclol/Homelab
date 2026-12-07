@@ -84,6 +84,12 @@
         skipTlsVerify: true
         statusStyle: dot
 
+    - Files (Quantum):
+        icon: mdi-folder-search
+        href: https://files.example.duckdns.org
+        description: File manager with fast search (trial)
+        server: local
+        container: files
     - FileBrowser:
         icon: mdi-folder-open
         href: https://filebrowser.example.duckdns.org
