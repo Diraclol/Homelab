@@ -1,6 +1,6 @@
 # OpenCode migration — 2026-12
 
-Goal: OpenCode becomes the agent that manages fx504, replacing Claude Code and Hermes.
+Goal: OpenCode becomes the agent that manages fx504, replacing the previous agent tooling and Hermes.
 
 ## Provider tiers
 OpenCode has **no automatic failover** between providers. Tiers are switched by hand (`/models`) or
@@ -9,7 +9,7 @@ by picking an agent (`@local`, `@fallback`). Config: `~/.config/opencode/opencod
 | Tier | Provider | Model ref | Status |
 |------|----------|-----------|--------|
 | 1 | Local llama.cpp, `stacks/llamacpp`, 127.0.0.1:8090 | `local/local` | Staged, not deployed. On probation until it passes [TOOLCALL-TEST.md](TOOLCALL-TEST.md). |
-| 2 | OpenCode Zen free models | `opencode/deepseek-v4.1-flash-free` (default) | Working, tool call verified 2026-12-06. Later: paid Claude/GPT/OpenRouter key. |
+| 2 | OpenCode Zen free models | `opencode/deepseek-v4.1-flash-free` (default) | Working, tool call verified 2026-12-06. Later: a paid provider key (e.g. Anthropic, OpenAI, OpenRouter). |
 | 3 | FreeLLMAPI, 127.0.0.1:8082 | `freellmapi/auto` | Working, tool call verified 2026-12-06. Last resort only. |
 
 The default stays on tier 2 until tier 1 graduates; then swap `"model"` to `local/local`.
@@ -26,7 +26,7 @@ Streaming (Sunshine NVENC) and the LLM share the GPU, so expect contention while
 - `~/.config/opencode/AGENTS.md`: homelab hard rules (Immich untouchable, loopback ports, no sudo/layering, backups before deletes).
 - `~/.config/opencode/commands/sidequest.md`: `/sidequest <task>` runs a task in a background subagent while the main session continues.
 - Skills ported to `~/.config/opencode/skills/`: `bazzite-doctor`, `fx504-expose-service` (rewritten for on-box use).
-- `OPENCODE_DISABLE_CLAUDE_CODE=1` so OpenCode ignores Claude's synced skills and `~/.claude/CLAUDE.md`.
+- `OPENCODE_DISABLE_CLAUDE_CODE=1` so OpenCode only loads its own skills and rules from `~/.config/opencode/` (the variable name is OpenCode's).
 - `opencode serve` provides a web UI. It could replace Hermes WebUI behind Caddy later (not done).
 
 ## Next steps, in order, each reversible

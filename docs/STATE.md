@@ -171,5 +171,5 @@ Hermes was built on an assumption and cost six hours. Copilot was installed and 
 
 ## RECENT WORK (2026-09-22)
 - FileBrowser deployed for file transfers — accessible at filebrowser.fx504.duckdns.org
-- Created drive folder structure: `/var/mnt/storage/drive/uploads/` and `drive/claude-output/`
+- Created drive folder structure: `/var/mnt/storage/drive/Inbox/` (uploads) and `drive/Outbox/` (agent deliverables) — renamed 2026-12-06
 - Added FileBrowser to Caddy reverse proxy and Homepage dashboard
