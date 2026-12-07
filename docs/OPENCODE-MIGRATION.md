@@ -8,7 +8,7 @@ by picking an agent (`@local`, `@fallback`). Config: `~/.config/opencode/opencod
 
 | Tier | Provider | Model ref | Status |
 |------|----------|-----------|--------|
-| 1 | Local llama.cpp, `stacks/llamacpp`, 127.0.0.1:8090 | `local/local` | Staged, not deployed. On probation until it passes [TOOLCALL-TEST.md](TOOLCALL-TEST.md). |
+| 1 | Local llama.cpp, `stacks/llamacpp`, 127.0.0.1:8090: **Qwen3.5-4B Q4_K_M**, CUDA image, `-ngl 15`, 16k ctx ([MODEL-LAB.md](MODEL-LAB.md)) | `local/local` | Deployed 2026-12-07 (temporarily CPU-only while the iGPU experiments run; see `.env`). **OpenCode probation FAILED 2026-12-07**: 7/13 correct, 2 false claims, one edit of the wrong (original) file ([TOOLCALL-TEST.md](TOOLCALL-TEST.md)). Stays on probation, not the default. Next candidate: gpt-oss-20b. |
 | 2 | OpenCode Zen free models | `opencode/deepseek-v4.1-flash-free` (default) | Working, tool call verified 2026-12-06. Later: a paid provider key (e.g. Anthropic, OpenAI, OpenRouter). |
 | 3 | FreeLLMAPI, 127.0.0.1:8082 | `freellmapi/auto` | Working, tool call verified 2026-12-06. Last resort only. |
 

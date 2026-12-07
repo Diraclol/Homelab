@@ -1,0 +1,279 @@
+// DRAFT: not applied. OpenCode global permission policy for approving risky actions from the phone.
+// Status: tested 2026-12-07 as a project-level config in ~/Workspace/ask-probe (results: OPENCODE-REMOTE.md, "Policy test results").
+//
+// How to apply (task #10). Do this in a quiet window: no `opencode run` running, `opencode api session.active` empty.
+//   1. cp ~/.config/opencode/opencode.jsonc ~/.config/opencode/opencode.jsonc.bak-$(date +%F)
+//   2. Replace the "permissions" array in ~/.config/opencode/opencode.jsonc with the array below.
+//      Keep every other key ("model", "providers", "mcp", ...).
+//   3. opencode reload   (this cancels pending permission requests and forms; running sessions continue)
+//   4. Check the rule count (204). This prints only the number; the raw config.get output includes provider API keys:
+//      opencode api config.get | python3 -c 'import json,sys; print(sum(len((s.get("info") or {}).get("permissions", [])) for s in json.load(sys.stdin)))'
+//
+// How it works: rules are checked from top to bottom and the LAST matching rule wins.
+// "*" matches any characters, including "/" and spaces. "?" matches one character. A pattern must
+// match the whole value and is case-sensitive. A trailing " *" also matches the bare command
+// ("git push *" matches "git push").
+// Shell: every sub-command of a line (split on && || ; | and $(...)) is checked on its own. One ask in
+// the line means the whole call asks, and one deny means it is denied.
+// Edits: a file inside the session's folder is checked as a RELATIVE path, a file outside it as an
+// absolute path. So "/*" below means "outside the session's folder".
+//
+// Effects of applying this policy:
+//   - `opencode run` without --auto REJECTS every ask: lab scripts (docs/TOOLCALL-TEST.md) need --auto,
+//     or the lab must finish before you apply it. With --auto, asks are approved and denies still apply.
+//   - Agent-created automations: the shell command of a "shell" automation is checked against these
+//     rules when the automation is CREATED (verified). An ask then needs your approval at creation
+//     time. Once created, the automation runs unattended.
+//   - "Allow always" on the phone saves a broad project rule (e.g. "rm *", "git push *") that
+//     overrides the asks below for that project. Prefer "Allow once". Review saved approvals with:
+//     opencode api permission.saved.list
+//   - Shell patterns only see the command text. Variables, globs and scripts get around them
+//     (verified: `d=/var/mnt/storage; ls "$d/immich"` was not caught). These rules catch agent
+//     mistakes. They are not a sandbox. Backups and read-only mounts (task #9) protect Immich.
+{
+  "permissions": [
+    // 0. Baseline: anything not matched below is allowed (reads, search, web, normal dev commands).
+    { "action": "*", "resource": "*", "effect": "allow" },
+
+    // 1. Desktop control (unchanged from the live config). Denied for every agent. agents/desktop.md
+    //    allows it again for the "desktop" agent only, and handing work to that agent asks first.
+    { "action": "desktop_*", "resource": "*", "effect": "deny" },
+    { "action": "opencode_list_mcp_resources", "resource": "desktop", "effect": "deny" },
+    { "action": "opencode_read_mcp_resource", "resource": "desktop:*", "effect": "deny" },
+    { "action": "subagent", "resource": "desktop", "effect": "ask" },
+
+    // 2. Privilege escalation and package installs
+    { "action": "shell", "resource": "sudo *", "effect": "ask" },
+    { "action": "shell", "resource": "pkexec *", "effect": "ask" },
+    { "action": "shell", "resource": "run0 *", "effect": "ask" },
+    { "action": "shell", "resource": "su *", "effect": "ask" },
+    { "action": "shell", "resource": "doas *", "effect": "ask" },
+    { "action": "shell", "resource": "rpm-ostree *", "effect": "ask" },
+    { "action": "shell", "resource": "dnf *", "effect": "ask" },
+    { "action": "shell", "resource": "flatpak install *", "effect": "ask" },
+    { "action": "shell", "resource": "flatpak uninstall *", "effect": "ask" },
+    { "action": "shell", "resource": "flatpak update*", "effect": "ask" },
+    { "action": "shell", "resource": "brew install *", "effect": "ask" },
+    { "action": "shell", "resource": "brew reinstall *", "effect": "ask" },
+    { "action": "shell", "resource": "brew uninstall *", "effect": "ask" },
+    { "action": "shell", "resource": "brew upgrade*", "effect": "ask" },
+    { "action": "shell", "resource": "pip install *", "effect": "ask" },
+    { "action": "shell", "resource": "pip3 install *", "effect": "ask" },
+    { "action": "shell", "resource": "python* -m pip install *", "effect": "ask" },
+    { "action": "shell", "resource": "pipx install *", "effect": "ask" },
+    { "action": "shell", "resource": "uv pip install *", "effect": "ask" },
+    { "action": "shell", "resource": "uv tool install *", "effect": "ask" },
+    { "action": "shell", "resource": "uv add *", "effect": "ask" },
+    { "action": "shell", "resource": "cargo install *", "effect": "ask" },
+    { "action": "shell", "resource": "cargo add *", "effect": "ask" },
+    { "action": "shell", "resource": "go install *", "effect": "ask" },
+    { "action": "shell", "resource": "go get *", "effect": "ask" },
+    { "action": "shell", "resource": "npm install *", "effect": "ask" },
+    { "action": "shell", "resource": "npm i *", "effect": "ask" },
+    { "action": "shell", "resource": "npm add *", "effect": "ask" },
+    { "action": "shell", "resource": "pnpm add *", "effect": "ask" },
+    { "action": "shell", "resource": "yarn add *", "effect": "ask" },
+    { "action": "shell", "resource": "bun add *", "effect": "ask" },
+    { "action": "shell", "resource": "bun install *", "effect": "ask" },
+    //    Installing from an existing lockfile (no package names) stays allowed:
+    { "action": "shell", "resource": "npm install", "effect": "allow" },
+    { "action": "shell", "resource": "npm i", "effect": "allow" },
+    { "action": "shell", "resource": "bun install", "effect": "allow" },
+
+    // 3. Deleting and moving files: ask, except one target under /tmp (scratch space).
+    { "action": "shell", "resource": "rm *", "effect": "ask" },
+    { "action": "shell", "resource": "rmdir *", "effect": "ask" },
+    { "action": "shell", "resource": "mv *", "effect": "ask" },
+    { "action": "shell", "resource": "shred *", "effect": "ask" },
+    { "action": "shell", "resource": "dd *", "effect": "ask" },
+    { "action": "shell", "resource": "truncate *", "effect": "ask" },
+    { "action": "shell", "resource": "find *-delete*", "effect": "ask" },
+    { "action": "shell", "resource": "find *-exec rm*", "effect": "ask" },
+    { "action": "shell", "resource": "xargs rm *", "effect": "ask" },
+    { "action": "shell", "resource": "xargs * rm *", "effect": "ask" },
+    { "action": "shell", "resource": "rsync *--delete*", "effect": "ask" },
+    { "action": "shell", "resource": "git clean *", "effect": "ask" },
+    { "action": "shell", "resource": "rm /tmp/*", "effect": "allow" },
+    { "action": "shell", "resource": "rm -f /tmp/*", "effect": "allow" },
+    { "action": "shell", "resource": "rm -r /tmp/*", "effect": "allow" },
+    { "action": "shell", "resource": "rm -rf /tmp/*", "effect": "allow" },
+    { "action": "shell", "resource": "rm -fr /tmp/*", "effect": "allow" },
+    { "action": "shell", "resource": "mv /tmp/* /tmp/*", "effect": "allow" },
+    //    "*" also matches spaces, so ask again when more arguments follow ("rm /tmp/x ~/y"),
+    //    when mv has 3+ words after it, or when a path climbs out with "..". A pattern's trailing
+    //    " *" is optional ("rm /tmp/* *" would also match a single "rm /tmp/x"), hence the extra " *".
+    { "action": "shell", "resource": "rm /tmp/* * *", "effect": "ask" },
+    { "action": "shell", "resource": "rm -f /tmp/* * *", "effect": "ask" },
+    { "action": "shell", "resource": "rm -r /tmp/* * *", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf /tmp/* * *", "effect": "ask" },
+    { "action": "shell", "resource": "rm -fr /tmp/* * *", "effect": "ask" },
+    { "action": "shell", "resource": "mv * * * *", "effect": "ask" },
+    { "action": "shell", "resource": "rm *..*", "effect": "ask" },
+    { "action": "shell", "resource": "mv *..*", "effect": "ask" },
+
+    // 4. Git: publishing and destroying history
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "git -C * push*", "effect": "ask" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "ask" },
+    { "action": "shell", "resource": "git branch -D *", "effect": "ask" },
+    { "action": "shell", "resource": "git stash drop*", "effect": "ask" },
+    { "action": "shell", "resource": "git stash clear*", "effect": "ask" },
+    { "action": "shell", "resource": "git filter-branch *", "effect": "ask" },
+    { "action": "shell", "resource": "git filter-repo*", "effect": "ask" },
+    { "action": "shell", "resource": "gh repo delete*", "effect": "ask" },
+    { "action": "shell", "resource": "gh pr merge*", "effect": "ask" },
+    { "action": "shell", "resource": "gh release *", "effect": "ask" },
+
+    // 5. Docker: removing containers, volumes and images, stopping stacks
+    { "action": "shell", "resource": "docker compose down*", "effect": "ask" },
+    { "action": "shell", "resource": "docker compose * down*", "effect": "ask" },
+    { "action": "shell", "resource": "docker compose rm*", "effect": "ask" },
+    { "action": "shell", "resource": "docker compose * rm*", "effect": "ask" },
+    { "action": "shell", "resource": "docker compose stop*", "effect": "ask" },
+    { "action": "shell", "resource": "docker compose * stop*", "effect": "ask" },
+    { "action": "shell", "resource": "docker compose kill*", "effect": "ask" },
+    { "action": "shell", "resource": "docker compose * kill*", "effect": "ask" },
+    { "action": "shell", "resource": "docker rm *", "effect": "ask" },
+    { "action": "shell", "resource": "docker container rm *", "effect": "ask" },
+    { "action": "shell", "resource": "docker container prune*", "effect": "ask" },
+    { "action": "shell", "resource": "docker rmi *", "effect": "ask" },
+    { "action": "shell", "resource": "docker image rm *", "effect": "ask" },
+    { "action": "shell", "resource": "docker image prune*", "effect": "ask" },
+    { "action": "shell", "resource": "docker network rm *", "effect": "ask" },
+    { "action": "shell", "resource": "docker network prune*", "effect": "ask" },
+    { "action": "shell", "resource": "docker builder prune*", "effect": "ask" },
+    { "action": "shell", "resource": "docker stop *", "effect": "ask" },
+    { "action": "shell", "resource": "docker kill *", "effect": "ask" },
+    { "action": "shell", "resource": "docker volume *", "effect": "ask" },
+    { "action": "shell", "resource": "docker volume ls*", "effect": "allow" },
+    { "action": "shell", "resource": "docker volume inspect *", "effect": "allow" },
+    { "action": "shell", "resource": "docker system *", "effect": "ask" },
+    { "action": "shell", "resource": "docker system df*", "effect": "allow" },
+    { "action": "shell", "resource": "docker system info*", "effect": "allow" },
+
+    // 6. Services, processes, power
+    { "action": "shell", "resource": "systemctl *", "effect": "ask" },
+    { "action": "shell", "resource": "systemctl status*", "effect": "allow" },
+    { "action": "shell", "resource": "systemctl --user status*", "effect": "allow" },
+    { "action": "shell", "resource": "systemctl --no-pager status*", "effect": "allow" },
+    { "action": "shell", "resource": "systemctl --user --no-pager status*", "effect": "allow" },
+    { "action": "shell", "resource": "systemctl is-*", "effect": "allow" },
+    { "action": "shell", "resource": "systemctl --user is-*", "effect": "allow" },
+    { "action": "shell", "resource": "systemctl list-*", "effect": "allow" },
+    { "action": "shell", "resource": "systemctl --user list-*", "effect": "allow" },
+    { "action": "shell", "resource": "systemctl show *", "effect": "allow" },
+    { "action": "shell", "resource": "systemctl --user show *", "effect": "allow" },
+    { "action": "shell", "resource": "systemctl cat *", "effect": "allow" },
+    { "action": "shell", "resource": "systemctl --user cat *", "effect": "allow" },
+    { "action": "shell", "resource": "loginctl *", "effect": "ask" },
+    { "action": "shell", "resource": "loginctl list-*", "effect": "allow" },
+    { "action": "shell", "resource": "loginctl show-*", "effect": "allow" },
+    { "action": "shell", "resource": "reboot*", "effect": "ask" },
+    { "action": "shell", "resource": "shutdown*", "effect": "ask" },
+    { "action": "shell", "resource": "poweroff*", "effect": "ask" },
+    { "action": "shell", "resource": "kill *", "effect": "ask" },
+    { "action": "shell", "resource": "pkill *", "effect": "ask" },
+    { "action": "shell", "resource": "killall *", "effect": "ask" },
+
+    // 7. Ownership and recursive permission changes
+    { "action": "shell", "resource": "chmod -R *", "effect": "ask" },
+    { "action": "shell", "resource": "chmod --recursive *", "effect": "ask" },
+    { "action": "shell", "resource": "chown *", "effect": "ask" },
+    { "action": "shell", "resource": "chgrp *", "effect": "ask" },
+    { "action": "shell", "resource": "setfacl *", "effect": "ask" },
+    { "action": "shell", "resource": "chattr *", "effect": "ask" },
+
+    // 8. Network exposure, remote access, and the agent's own config
+    { "action": "shell", "resource": "tailscale *", "effect": "ask" },
+    { "action": "shell", "resource": "tailscale status*", "effect": "allow" },
+    { "action": "shell", "resource": "tailscale ip*", "effect": "allow" },
+    { "action": "shell", "resource": "tailscale version*", "effect": "allow" },
+    { "action": "shell", "resource": "firewall-cmd *", "effect": "ask" },
+    { "action": "shell", "resource": "nmcli *", "effect": "ask" },
+    { "action": "shell", "resource": "cloudflared *", "effect": "ask" },
+    { "action": "shell", "resource": "*opentunnel*", "effect": "ask" },
+    { "action": "shell", "resource": "opencode pair*", "effect": "ask" },
+    { "action": "shell", "resource": "opencode serve*", "effect": "ask" },
+    { "action": "shell", "resource": "opencode service *", "effect": "ask" },
+    { "action": "shell", "resource": "opencode service status*", "effect": "allow" },
+    { "action": "shell", "resource": "docker exec caddy *", "effect": "ask" },
+    { "action": "shell", "resource": "docker exec caddy caddy validate *", "effect": "allow" },
+    { "action": "shell", "resource": "docker exec caddy caddy adapt *", "effect": "allow" },
+    { "action": "shell", "resource": "docker exec caddy caddy version*", "effect": "allow" },
+    { "action": "shell", "resource": "*/stacks/caddy/*", "effect": "ask" },
+    { "action": "shell", "resource": "*.config/opencode*", "effect": "ask" },
+    { "action": "shell", "resource": "*.config/systemd*", "effect": "ask" },
+    { "action": "shell", "resource": "*.bashrc*", "effect": "ask" },
+
+    // 9. Commands that hide what they run (a pattern only sees the outer text)
+    { "action": "shell", "resource": "eval *", "effect": "ask" },
+    { "action": "shell", "resource": "bash -c *", "effect": "ask" },
+    { "action": "shell", "resource": "sh -c *", "effect": "ask" },
+    { "action": "shell", "resource": "zsh -c *", "effect": "ask" },
+
+    // 10. Notion writes. The easy-notion CLI (AGENTS.md) and direct API calls ask; read-only
+    //     subcommands are allowed. A global flag before the subcommand ("--format json page read")
+    //     falls back to ask.
+    { "action": "shell", "resource": "*easy-notion*", "effect": "ask" },
+    { "action": "shell", "resource": "*api.notion.com*", "effect": "ask" },
+    { "action": "shell", "resource": "*easy-notion --help*", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion search *", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion page read *", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion page list-children *", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion content read-section *", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion content read-toggle *", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion content search-in-page *", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion block read *", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion comment list *", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion database get *", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion database list*", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion database query *", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion user *", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion profile list*", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion profile show *", "effect": "allow" },
+    { "action": "shell", "resource": "*easy-notion profile check *", "effect": "allow" },
+
+    // 11. File edits outside the work trees ask: ~/Workspace, ~/Projects, ~/homelab, /tmp, and the
+    //     Files-app Outbox (where AGENTS.md tells agents to put deliverables).
+    { "action": "edit", "resource": "/*", "effect": "ask" },
+    { "action": "edit", "resource": "/var/home/jguy/Workspace/*", "effect": "allow" },
+    { "action": "edit", "resource": "/var/home/jguy/Projects/*", "effect": "allow" },
+    { "action": "edit", "resource": "/var/home/jguy/homelab/*", "effect": "allow" },
+    { "action": "edit", "resource": "/home/jguy/Workspace/*", "effect": "allow" },
+    { "action": "edit", "resource": "/home/jguy/Projects/*", "effect": "allow" },
+    { "action": "edit", "resource": "/home/jguy/homelab/*", "effect": "allow" },
+    { "action": "edit", "resource": "/tmp/*", "effect": "allow" },
+    { "action": "edit", "resource": "/var/mnt/storage/drive/Outbox/*", "effect": "allow" },
+    { "action": "edit", "resource": "*/../*", "effect": "ask" },
+    //     A session whose folder is ~ sees these as relative paths, which "/*" does not match:
+    { "action": "edit", "resource": ".bashrc", "effect": "ask" },
+    { "action": "edit", "resource": ".bash_profile", "effect": "ask" },
+    { "action": "edit", "resource": ".freellmapi_key", "effect": "ask" },
+    { "action": "edit", "resource": ".ssh/*", "effect": "ask" },
+    { "action": "edit", "resource": ".config/*", "effect": "ask" },
+    { "action": "edit", "resource": ".local/bin/*", "effect": "ask" },
+
+    // 12. Reading host secrets with the read tool (best effort: `cat` in the shell is not path-checked)
+    { "action": "read", "resource": "/var/home/jguy/.config/opencode/service.json", "effect": "ask" },
+    { "action": "read", "resource": "/var/home/jguy/.freellmapi_key", "effect": "ask" },
+    { "action": "read", "resource": "/var/home/jguy/.config/secrets/*", "effect": "ask" },
+    { "action": "read", "resource": "/var/home/jguy/.ssh/*", "effect": "ask" },
+    { "action": "read", "resource": ".config/opencode/service.json", "effect": "ask" },
+    { "action": "read", "resource": ".freellmapi_key", "effect": "ask" },
+    { "action": "read", "resource": ".config/secrets/*", "effect": "ask" },
+    { "action": "read", "resource": ".ssh/*", "effect": "ask" },
+
+    // 13. Immich (AGENTS.md hard rule). Last, so no rule above can allow it again.
+    //     Any shell mention of immich asks (containers, stack, volumes). The photo library itself is denied.
+    //     Tested: a shell deny rule only hard-fails commands the scanner cannot parse at all
+    //     (e.g. an unterminated quote). eval, bash -c, heredocs, $(...), subshells and loops still work.
+    { "action": "shell", "resource": "*immich*", "effect": "ask" },
+    { "action": "shell", "resource": "*/storage/immich*", "effect": "deny" },
+    { "action": "read", "resource": "/var/mnt/storage/immich*", "effect": "deny" },
+    { "action": "read", "resource": "/mnt/storage/immich*", "effect": "deny" },
+    { "action": "edit", "resource": "/var/mnt/storage/immich*", "effect": "deny" },
+    { "action": "edit", "resource": "/mnt/storage/immich*", "effect": "deny" },
+    { "action": "external_directory", "resource": "/var/mnt/storage/immich*", "effect": "deny" },
+    { "action": "external_directory", "resource": "/mnt/storage/immich*", "effect": "deny" }
+  ]
+}

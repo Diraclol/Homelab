@@ -70,6 +70,12 @@
           url: https://photos.example.duckdns.org
           key: {{HOMEPAGE_VAR_IMMICH_KEY}}
           version: 2
+    - web-orch:
+        icon: /images/web-orch.png
+        href: https://web.example.duckdns.org
+        description: LLM orchestrator (local, Zen, FreeLLMAPI)
+        server: local
+        container: web-orch
     - FreeLLMAPI:
         icon: mdi-robot
         href: https://llm.example.duckdns.org

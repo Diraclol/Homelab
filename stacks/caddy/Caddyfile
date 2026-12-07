@@ -77,6 +77,24 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 		reverse_proxy 127.0.0.1:8086
 	}
 
+	# OpenCode server (web UI + Android app pairing). LAN/tailnet/loopback clients only.
+	# No access log here: pairing links carry one-time codes. Docs: ~/homelab/docs/OPENCODE-REMOTE.md
+	@opencode {
+		host opencode.fx504.duckdns.org
+		remote_ip 127.0.0.0/8 ::1 192.168.4.0/22 100.64.0.0/10 fd7a:115c:a1e0::/48
+	}
+	handle @opencode {
+		reverse_proxy 127.0.0.1:4096 {
+			# behind Caddy the server sees plain HTTP and leaves Secure off its session cookie
+			header_down Set-Cookie "^(.*)$" "$1; Secure"
+		}
+	}
+
+	@web host web.fx504.duckdns.org
+	handle @web {
+		reverse_proxy 127.0.0.1:8095
+	}
+
 	handle {
 		redir https://home.fx504.duckdns.org{uri}
 	}

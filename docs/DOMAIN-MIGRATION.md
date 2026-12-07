@@ -1,10 +1,10 @@
 # Domain plans: website migration (planned) and homelab options (maybe)
 
-> **Scope clarified by the user (2026-12-06):** the domain move to a new domain such as `runs-on.dev` with **Cloudflare** is for the
-> **website** (GitHub Pages portfolio, today `junguyen.me`). The **homelab keeps `*.fx504.duckdns.org`**; for the homelab the user
-> *might* later use Cloudflare and/or OpenTunnel — undecided. The homelab sections below are kept as a ready reference for that maybe.
+> **Scope (corrected by the user 2026-12-07):** **runs-on.dev is for the HOMELAB** (replacing `*.fx504.duckdns.org` when the user
+> decides; possibly published through OpenTunnel — a maybe). **Cloudflare is for the WEBSITE** (GitHub Pages portfolio, today
+> `junguyen.me`). Nothing is scheduled yet.
 
-**Status:** website migration planned (when `junguyen.me` expires) → new domain such as `runs-on.dev` on **Cloudflare**. Homelab: no change planned; Cloudflare/OpenTunnel only a maybe.
+**Status:** planned, not started. Homelab → runs-on.dev (maybe via OpenTunnel). Website → Cloudflare.
 **Today:** homelab services use `*.fx504.duckdns.org` (DuckDNS → private LAN IP, wildcard cert via DNS-01, no public exposure).
 The GitHub Pages site uses the custom domain `junguyen.me` (`Diraclol.github.io/CNAME`).
 

@@ -2,9 +2,16 @@
 Description=Periodic Sunshine health check
 
 [Timer]
-OnBootSec=45
-OnUnitActiveSec=90
-Persistent=true
+# OnActiveSec is required: if this timer is (re)started late in a boot and the
+# service has not run yet in that boot, OnBootSec is already in the past (and is
+# skipped because the timer has triggered before) and OnUnitActiveSec has no
+# reference point, so nothing would ever be scheduled. That is what left the
+# check silent from 21:17 to 23:14 on 2026-12-06.
+OnBootSec=60
+OnActiveSec=45
+OnUnitActiveSec=60
+AccuracySec=10s
+# Persistent= only applies to OnCalendar= timers; it was dropped on purpose.
 
 [Install]
 WantedBy=timers.target

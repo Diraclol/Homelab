@@ -1,35 +1,53 @@
-# Tier-1 local LLM for OpenCode. STAGED — not deployed yet (see docs/OPENCODE-MIGRATION.md).
+# Tier-1 local LLM for OpenCode (127.0.0.1:8090, model alias "local").
+# Picked by the 2026-12 model lab: see ~/homelab/docs/MODEL-LAB.md for the method, all results and how to switch.
 #
-# Why Vulkan and not CUDA: the GTX 1050 is Pascal (sm_61). Driver 580 is the last branch that
-# supports Pascal, and CUDA 13 builds drop it. The Vulkan build runs on the NVIDIA driver directly
-# and needs no nvidia-container-toolkit. If you'd rather use CUDA, pin an image built with CUDA 12.x.
+# Engine: the CUDA build. On the GTX 1050 (Pascal, sm_61) it does prompt processing 2-5x faster than the
+# Vulkan build. The image targets CUDA 12.8 and ships sm_61 only as PTX ("61-virtual"), so the first start
+# JIT-compiles kernels (~90 s). The compiled kernels are kept in ./cuda-cache, so later starts take seconds.
+# Driver 580 is the last branch that supports Pascal; do not move to a CUDA 13 image.
 #
-# Models live in /var/mnt/storage/models (GGUF from Hugging Face).
-# Smoke test: Qwen3-1.7B Q5_K_M (already cached, fits in 2 GB VRAM).
-# Real candidate: a 4B-class instruct model at Q4_K_M with partial offload (-ngl ~20) and the rest
-# in RAM (16 GB free). Expect single-digit to low-teens tokens/sec.
+# Model: Qwen3.5-4B Q4_K_M, 15 of 33 layers on the GPU (about 1.95 GB VRAM peak at 16k context), the rest on
+# the CPU (about 2.5 GB RAM). 16 was the stage-1 fit but leaves no room for other GPU users (headless
+# browsers hold about 120 MiB); drop to 14 if CUDA out-of-memory errors appear.
+#
+# Override any of these in .env (MODEL_FILE, GPU_LAYERS, CTX, EXTRA_ARGS). Examples are in MODEL-LAB.md.
 services:
   llamacpp:
-    image: ghcr.io/ggml-org/llama.cpp:server-vulkan
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
     container_name: llamacpp
     restart: unless-stopped
     ports:
       - "127.0.0.1:8090:8080"
-    devices:
-      - /dev/dri:/dev/dri
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - CUDA_CACHE_PATH=/cuda-cache
+      - CUDA_CACHE_MAXSIZE=4294967296
     volumes:
       - /var/mnt/storage/models:/models:ro
+      - ./cuda-cache:/cuda-cache
+    # --fit off: use exactly the -ngl / -c given here (the auto-fit would pick its own split).
+    # --cache-ram 2048: cap the host-RAM prompt cache (default 8 GB) - RAM is shared with Immich ML.
+    # Prompt caching stays ON: OpenCode resends a ~5k-token system prompt every turn, and the cache
+    # cuts later turns from ~25 s to ~2 s of prompt processing.
     command: >
-      -m /models/${MODEL_FILE:-Qwen3-1.7B.Q5_K_M.gguf}
+      -m /models/${MODEL_FILE:-Qwen3.5-4B-Q4_K_M.gguf}
       --alias local
       --host 0.0.0.0 --port 8080
-      -ngl ${GPU_LAYERS:-99}
+      -ngl ${GPU_LAYERS:-15}
       -c ${CTX:-16384}
+      -np 1
+      -fa on
+      -ctk q8_0 -ctv q8_0
       --jinja
       -t 4
+      --fit off
+      --cache-ram 2048
+      ${EXTRA_ARGS:-}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 60s
+      start_period: 180s

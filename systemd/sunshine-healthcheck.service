@@ -1,6 +1,9 @@
 [Unit]
-Description=Restart Sunshine if not listening on 47990
+Description=Sunshine health check (ports, HTTP API, start-up errors, stale flatpak runtime)
+Documentation=file:///var/home/jguy/homelab/docs/SUNSHINE-RELIABILITY.md
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash -c 'ss -tln | grep -q ":47990 " || systemctl --user restart app-dev.lizardbyte.app.Sunshine'
+# Script source: ~/homelab/systemd/sunshine-healthcheck.sh (installed copy below)
+ExecStart=%h/.local/bin/sunshine-healthcheck
+TimeoutStartSec=90

@@ -1,0 +1,14 @@
+[Unit]
+Description=OpenCode background server (127.0.0.1:4096, used by the phone app, web-orch and the CLI)
+After=network-online.target
+
+[Service]
+Type=simple
+Environment=OPENCODE_DISABLE_CLAUDE_CODE=1
+Environment=PATH=/home/linuxbrew/.linuxbrew/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/linuxbrew/.linuxbrew/bin/opencode serve --service
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
