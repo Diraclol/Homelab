@@ -25,7 +25,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:7575/boards/home   # 2
 | Section | Widgets |
 |---|---|
 | Homelab | Clock, Weather (Ottawa), System resources (Glances), app tiles: Dockge, Immich, web-orch, FreeLLMAPI, Sunshine, Files, Moonlight Web, Glances, OpenCode, Status |
-| Status (sidebar) | Health (CPU load + temp, NVMe and SATA disks), Photos (Immich server stats), Releases (8 tracked projects), Image updates (What's Up Docker) |
+| Status (sidebar) | Health (CPU load + temp, NVMe and SATA disks), Photos (Immich server stats), Releases (8 tracked projects), Image updates (What's Up Docker), Alerts (ntfy, Gatus down/up) |
 | Models & repos | web-orch status (custom widget → `/api/widget`), Local models (custom widget → web-orch `/api/local/slots`), Repos & links |
 | Containers & uptime | Containers (admin only, actions hidden), Uptime (Gatus), CPU trend (Glances graph) |
 | Assistant & notes | Assistant (FreeLLMAPI `auto`, discovery off), Notes |
