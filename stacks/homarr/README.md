@@ -25,7 +25,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:7575/boards/home   # 2
 | Section | Widgets |
 |---|---|
 | Homelab | Clock, Weather (Ottawa), System resources (Glances), app tiles: Dockge, Immich, web-orch, FreeLLMAPI, Sunshine, Files, Moonlight Web, Glances, OpenCode, Status |
-| Status (sidebar) | Health (CPU load + temp, NVMe and SATA disks), Releases (8 tracked projects), Image updates (What's Up Docker) |
+| Status (sidebar) | Health (CPU load + temp, NVMe and SATA disks), Photos (Immich server stats), Releases (8 tracked projects), Image updates (What's Up Docker) |
 | Models & repos | web-orch status (custom widget → `/api/widget`), Local models (custom widget → web-orch `/api/local/slots`), Repos & links |
 | Containers & uptime | Containers (admin only, actions hidden), Uptime (Gatus), CPU trend (Glances graph) |
 | Assistant & notes | Assistant (FreeLLMAPI `auto`, discovery off), Notes |
@@ -36,11 +36,13 @@ Look: One Dark Pro colours, dragon wallpaper (`/var/mnt/storage/docker/stacks/ho
 
 - UI: log in as the admin, then Edit mode. API: the OpenCode `homarr` skill / `~/.local/bin/homarr-api` (backs up the
   board first; `board.saveBoard` deletes anything you omit).
+- Immich integration: URL `https://photos.fx504.duckdns.org` (Immich listens on loopback only, so the container goes
+  through Caddy), key `homarr` with only `user.read` + `server.statistics`: it can't read or download photos.
 - Never add Homarr's llama.cpp widget (it polls endpoints that make llama-swap load models), the Caddy integration
   (unauthenticated admin API) or the Immich album carousel (would show photos on the board).
 
 ## Needs credentials (not set up)
 
-Immich read-only API key (`user.read` + `server.statistics`) for photo stats; a web-orch v1-only key so the Assistant
+A web-orch v1-only key so the Assistant
 can route through web-orch; a non-admin Homarr user for daily use; optional iCal URL (Calendar) and GitHub token
 (higher Releases rate limit).
