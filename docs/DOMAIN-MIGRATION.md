@@ -4,15 +4,13 @@
 > decides; possibly published through OpenTunnel — a maybe). **Cloudflare is for the WEBSITE** (GitHub Pages portfolio, today
 > `junguyen.me`). Nothing is scheduled yet.
 
-**Status:** planned, not started. Homelab → runs-on.dev (maybe via OpenTunnel). Website → Cloudflare.
+**Status:** backlog ([BACKLOG.md](BACKLOG.md) B1), not started. Homelab → runs-on.dev (maybe via OpenTunnel). Website → Cloudflare.
 **Today:** homelab services use `*.fx504.duckdns.org` (DuckDNS → private LAN IP, wildcard cert via DNS-01, no public exposure).
 The GitHub Pages site uses the custom domain `junguyen.me` (`Diraclol.github.io/CNAME`).
 
-## Website (planned)
-Steps: buy/move the domain to Cloudflare; in `Diraclol.github.io` update `CNAME`; set the Pages custom domain
-(`gh api -X PUT repos/Diraclol/Diraclol.github.io/pages -f cname=<new>`); Cloudflare DNS: `CNAME www → diraclol.github.io` and apex A/AAAA
-records for GitHub Pages (DNS-only first, so GitHub can issue the cert); re-enable "Enforce HTTPS"; update README links; keep the old
-domain redirecting until it lapses.
+## Website
+Moved to its own repo: `Diraclol/Diraclol.github.io` → `BACKLOG.md` (Cloudflare move). The client checklist below still
+lists the Pages items because they share the inventory.
 
 ## Homelab (only if the user decides later) — principles (keep the current security model)
 - DNS points at the **private** LAN IP (Cloudflare record **DNS-only / grey cloud** — never proxied, since the IP is private).
