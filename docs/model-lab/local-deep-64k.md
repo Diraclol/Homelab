@@ -16,7 +16,7 @@ Raw data: `/var/mnt/storage/docker/stacks/llamacpp/lab/ctx64k/` (`ctxlab.py`, `r
 ## Method
 - A second llama-swap instance on 127.0.0.1:8092 (`docker compose -p llamaswap-test`, config `config.lab.yaml` with
   one alias per variant), the same image and llama-server build as production. Production 8090 was **paused**
-  (`/api/models/pause`, requests get 503) from 12:26:51 to 14:56:22 and again during Part 2, so only one model
+  (`/api/models/pause`, requests get 503) from 12:26:51 to 14:56:22 and again 14:59:14-16:39:24 (gpt-oss-120b test), so only one model
   used the GTX. No `/dev/dri`, no Vulkan.
 - Every variant loaded fresh (unload all, then load), prompt cache off (`--cache-ram 0 --no-cache-prompt`,
   `cache_prompt=false`, `cache_n` = 0 checked), a nonce at the start of every prompt, prompts cut to exact token
@@ -124,9 +124,9 @@ after the first run it wrote the old versions over `~/homelab/stacks/caddy/Caddy
 root-owned and was not changed. Caddy was not reloaded, so the running proxy kept the right config (task 9 got 200 from
 Homarr afterwards). The model did not cause it (no tool call touched those files). Fix in the runner: the guard now
 snapshots right before each run and only reports changes made during the run (keeping a pre-run copy), and tasks 6/7
-compare against `git show HEAD:...` instead of the working tree. The restore of the two repo files and the live
-Caddyfile was left to the user (the agent's attempt was blocked): `git -C ~/homelab checkout -- stacks/caddy/Caddyfile
-stacks/glances/compose.yaml`, then copy `git show HEAD:stacks/caddy/Caddyfile` to the live path.
+compare against `git show HEAD:...` instead of the working tree. The restore was left to the user (the agent's
+attempt was blocked); the live Caddyfile and its repo copy were rewritten at 15:45 (commit dc3bc71, which also removed
+the Cockpit route), and the repo's glances file was back to HEAD by 16:40. Nothing left to restore.
 
 ## Applied
 - `stacks/llamaswap/config.yaml`: `local-deep` = same flags as the `${server}` macro but `-c 65536`, `-ngl 22 --cpu-moe`,

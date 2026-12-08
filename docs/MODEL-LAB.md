@@ -276,7 +276,24 @@ Why: a real OpenCode job on `local/local-deep` failed with "request (18025 token
 - **Applied:** `stacks/llamaswap/config.yaml` (`local-deep` -c 65536 -ngl 22) and OpenCode's `local/local-deep` limit
   65536. OpenCode's default model was not switched. Backups and rollback:
   `/var/mnt/storage/backups/model-lab-2026-12-08/` (`llamaswap-config.yaml.pre`, `opencode.jsonc.pre-apply`).
-- 8090 downtime for the lab (paused, 503): 12:26:51-14:56:22 and from 14:59 for the gpt-oss-120b test.
+- 8090 downtime for the lab (paused, 503): 12:26:51-14:56:22 and 14:59:14-16:39:24 (gpt-oss-120b test).
+
+## gpt-oss-120b streamed from the SATA SSD (2026-12-08)
+Can a model far bigger than RAM run by paging its MoE experts from the SSD? Tested gpt-oss-120b MXFP4 (63.4 GB,
+117B / 5.1B active) with llama.cpp mmap, `--cpu-moe`, dense layers on the GTX, and a hard 15 GiB memory cap on the
+container (page cache included). Details and all numbers: [model-lab/gpt-oss-120b-ssd.md](model-lab/gpt-oss-120b-ssd.md).
+
+- **Fit:** needs `--no-op-offload` (otherwise prompt batches copy a whole layer of experts to the GPU: OOM). Then
+  `-ngl 99 -ub 512` = 1918 MiB; `-ub 2048` (faster prompts) needs `-ngl 22` (1754 MiB).
+- **Load:** 130-177 s cold; the loader reads the whole file once even with mmap.
+- **Speed:** generation **0.12 tok/s** cold and warm alike (the cap holds < 1/4 of the experts); prompt 0.4 tok/s at
+  `-ub 512`, **5.9 tok/s at 2k** and **5.0 tok/s at 10k** (33 min) with `-ub 2048`. The SSD reads ~430 MB/s throughout, ~3.5-4 GB per
+  generated token (about twice what the 4 active experts need: readahead waste).
+- **Rest of the box:** stayed responsive (web-orch `/health` 1-4 ms, `docker ps` 85-146 ms median vs 63 ms idle,
+  Immich/web-orch/Homarr healthy, MemAvailable >= 17.7 GiB thanks to the cap), but the shared SSD is ~80 % busy.
+- **Verdict:** not usable, even for slow "think hard" questions (a 300-word answer with reasoning takes about an
+  hour). **No `local-huge` alias** recommended. It would take ~64 GB of RAM to keep the experts cached. The file is
+  still in `/var/mnt/storage/models/gpt-oss-120b/` (63.4 GB); delete it unless a RAM upgrade is planned.
 
 ## Production config (stacks/llamacpp, rollback only)
 `compose.yaml` (live: `/var/mnt/storage/docker/stacks/llamacpp/`, repo copy: `~/homelab/stacks/llamacpp/`):
@@ -394,6 +411,9 @@ gpt-oss-20b is the obvious next candidate for the same OpenCode probation (on de
 - **llama-swap three-slot setup:** done 2026-12-08, see [Three slots](#three-slots-llama-swap-on-8090-2026-12-08). Hard exam and
   per-slot OpenCode probation done (`local-deep` passed). Next: web-orch's local dispatcher (R35), and deciding
   `-ngl 32` (margin) vs `-ngl 34` (+15 % generation, 1928 MiB) for `local-deep`.
+- ~~Bigger context for `local-deep`~~: done 2026-12-08, 64k (`-ngl 22`), probation passed again.
+- ~~Huge MoE models streamed from the SSD~~: tried gpt-oss-120b 2026-12-08, 0.12 tok/s, not usable without ~64 GB RAM.
+- web-orch: raise `ctx` for `local-deep` to 65536 in `stacks/web-orch/config/config.toml` (still 16384).
 - **ik_llama.cpp** (in the `llama-swap:unified-cuda` image) for faster CPU-side MoE. Not evaluated.
 - **Qwen4 / newer small models** when 4B-class GGUFs with better agentic scores appear; re-run the exam harness
   (`lab/harness/exam.py`) and this probation (`lab/stage4/probation.py`).
