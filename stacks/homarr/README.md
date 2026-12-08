@@ -1,7 +1,6 @@
-# Homarr — test dashboard (side by side with Homepage)
+# Homarr — the homelab dashboard
 
-Task: [`docs/tasks/001-dashboard-migration.md`](../../docs/tasks/001-dashboard-migration.md) — Phase 2.
-Homepage stays untouched as the rollback until the user signs off on the screenshots (Phase 3).
+Served at `https://home.fx504.duckdns.org` through Caddy. Setup history: [`docs/tasks/001-dashboard-migration.md`](../../docs/tasks/001-dashboard-migration.md).
 
 ## Stack
 
@@ -9,7 +8,7 @@ Homepage stays untouched as the rollback until the user signs off on the screens
 |---|---|
 | Image | `ghcr.io/homarr-labs/homarr:v2.16.0` (pinned) |
 | Container | `homarr` |
-| Port | `127.0.0.1:7575` → `7575` (loopback only; Caddy route is Phase 3) |
+| Port | `127.0.0.1:7575` → `7575` (loopback only; Caddy serves it as `home.`) |
 | Data | `./appdata` (SQLite/libSQL DB, icons, generated secrets — never committed) |
 | Secrets | `.env` with `SECRET_ENCRYPTION_KEY` (64 hex chars), mode 600, never committed |
 | Memory limit | 1 GB |
