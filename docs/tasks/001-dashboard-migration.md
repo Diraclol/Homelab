@@ -161,3 +161,41 @@ docs updated, and every step's verification output recorded in this file under "
   unauthenticated and can rewrite the whole config, so don't expose it to the Homarr container); Immich album carousel.
 - Screenshots (signed in): Outbox/dashboard-migration/homarr-desktop-1440x900-assistant.png,
   homarr-phone-390x844-assistant.png, homarr-phone-390x844-assistant-scrolled.png.
+
+### 2026-12-08 — Homarr layout tidy (use the space, less scrolling)
+
+- **Real viewport:** the user's screenshot is Firefox at 150% scaling, so the page is 1280 CSS px wide, about
+  600 px tall below the browser bars. Homarr zooms the grid to the width but keeps text the same size, so cards
+  need more grid rows on this screen than on a 1920-px-wide CSS viewport. The layout is sized for 1280 px at 1.5x.
+- **Base layout 10 → 12 columns** (rows are about 104 CSS px at 1280 wide). Mobile is still 3 columns.
+- **Desktop:** main area 9 columns plus a 3-column **Status** sidebar (new container).
+  - *Homelab* (9×3): Clock 3×1, Weather 3×1 (city line off so it fits), Resources 6×2 (CPU, MEM, GPU, network),
+    9 app tiles in one row.
+  - *Status* sidebar (3×8): Health 3×4 (CPU-load and CPU-temp rings plus both disks: nvme0n1p3, sda1), Releases 3×4
+    (all 8 repos listed).
+  - *Models & repos* (9×3): web-orch 4×3, Local models 5×2, Repos & links 5×1 (one horizontal row; Website and
+    Homarr Docs need a sideways scroll).
+  - *Assistant & notes* (9×3): Assistant 4×3 (smallest size that keeps the chat inline; smaller sizes show only
+    an "open" launcher), Notes 5×3.
+  - Page height 2,041 → about 1,570 physical px (1,045 CSS px). Above the fold at 1280×620 CSS: Clock, Weather,
+    Resources, all 9 tiles, Health (rings and both disks), Local models, web-orch (up to the Preset line; the
+    Checker line is the only part below the fold), and the top of Releases. At 1920×1080 and 1440×900 CSS, all of
+    the top six rows fit.
+- **Phone (390 px):** Clock, Weather, 9 tiles as a 3×3 grid (no odd tile left over), Resources 3×2, then Status
+  (Health 3×3 with disks, Releases 3×3), Models (web-orch 3×2, Local models 3×2, Repos 3×1 row), then Assistant
+  3×4 and Notes 3×3.
+- **Cockpit removed:** the tile and the app record were deleted (no other board used it). The deleted record is
+  saved in backups/update-2026-12/homarr-cockpit-app-record.json. The web-orch app icon (user-media logo) is unchanged.
+- **Not changed:** widget data sources, secrets, and the Assistant configuration. Display options changed: Weather
+  `showCity` off and Bookmarks layout `row`. Resources and Health show the same data as before.
+- **Considered, not used:** moving the disks into Resources (`visibleCharts` + `disk`). At this height the disk
+  and network lines overlap their labels, so the Health bars look cleaner. Also considered: an extra 18-column
+  "Wide" layout for 1920-CSS screens, which would remove the empty space there, but it would be a third layout to
+  edit by hand.
+- **Backup / restore:** `/var/mnt/storage/backups/update-2026-12/homarr-board-before-layout.json`. Restore with
+  `python3 /var/mnt/storage/backups/update-2026-12/restore-homarr-layout.py`, which uses an admin cookie jar
+  (default /tmp/opencode/homarr.cookies). It sets Base back to 10 columns and saves the old sections and items. The
+  Cockpit tile stays removed.
+- Screenshots (signed in, Firefox): Outbox/dashboard-migration/homarr-layout-user-view-1280x620@1.5x.png,
+  homarr-layout-user-full-1280@1.5x.png, homarr-layout-1920x1080.png, homarr-layout-1920-full.png,
+  homarr-layout-1440x900.png, homarr-layout-phone-390x844.png, homarr-layout-phone-390-full.png.
