@@ -47,7 +47,10 @@ Installed: `stacks/llamaswap` on 127.0.0.1:8090 since 2026-12-08 ~02:20 (README 
   `llamacpp:*` series), `/v1/models` 200 with `local` only. Probe state stays `ok`; label/tools/ctx come from a
   `[[providers.models]] id = "local"` override added to web-orch's config.toml (hot-reloaded). Lost until the
   dispatcher: `/props` details (build, model_path) and the thinking toggle (`reasoning` now shows false; the model
-  still thinks by default). The fingerprint changed (`sha256:ee0b0d75…` -> `sha256:aff0b36d…`), so Q for `local`
+  still thinks by default). Visible effect (2026-12-08): the web-orch smoke check `mcp-ask-local` (MCP `ask`,
+  `local/local`, `max_tokens 8`, `think off`) now FAILS with `text_len=0`, because the 8 tokens all go to
+  "Thinking Process:" (`reasoning_summary`); with `max_tokens 200` the answer arrives after ~134 tokens / 13.5 s. Every
+  other smoke check passes. The fingerprint changed (`sha256:ee0b0d75…` -> `sha256:aff0b36d…`), so Q for `local`
   starts again from the prior.
 - **Interim registration of the other slots (2026-12-08, config only):** the stale `lab` :8091 provider was removed.
   `local-fast` and `local-deep` are a second provider `swap`: kind `openai`, `base_url` `http://127.0.0.1:8090/v1`,

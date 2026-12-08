@@ -12,7 +12,7 @@
 | **Homelab** | Done and stable. Nothing outstanding. |
 | **Remote access** | Done. Works from anywhere via Tailscale. |
 | **TV guest streaming** | Done. Browser URL, no install. |
-| **Agent / AI layer** | Hermes WebUI retired 2026-12-06. OpenCode with local → OpenCode Zen → FreeLLMAPI tiers; web-orch (8095) routes across them. Local since 2026-12-08: llama-swap on 127.0.0.1:8090 with three slots, `local` (Qwen3.5-4B, resident), `local-fast` (MiniCPM5-2B, read-only use), `local-deep` (Qwen3.6-35B-A3B, on demand, the only slot that passed the OpenCode probation). OpenCode's default stays on Zen. See [OPENCODE-MIGRATION.md](OPENCODE-MIGRATION.md), [MODEL-LAB.md](MODEL-LAB.md). |
+| **Agent / AI layer** | Hermes WebUI retired 2026-12-06. OpenCode with local → OpenCode Zen → FreeLLMAPI tiers; web-orch (8095) routes across them. Local since 2026-12-08: llama-swap on 127.0.0.1:8090 with three slots, `local` (Qwen3.5-4B, resident), `local-fast` (MiniCPM5-2B, read-only use), `local-deep` (Qwen3.6-35B-A3B, on demand, the only slot that passed the OpenCode probation). OpenCode's default stays on Zen. See [OPENCODE-MIGRATION.md](OPENCODE-MIGRATION.md), [MODEL-LAB.md](MODEL-LAB.md). web-orch image since 2026-12-08 ~07:12: main + draggable graph (draft PR Diraclol/Web#2); rollback `docker tag web-orch:pre-graph-drag web-orch:local && docker compose -f /var/mnt/storage/docker/stacks/web-orch/compose.yaml up -d`. |
 
 ---
 
