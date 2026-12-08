@@ -65,7 +65,7 @@ endpoints:
     <<: *route
     url: https://stream.fx504.duckdns.org/
     conditions:
-      - "[STATUS] == 200"
+      - "[STATUS] == 401"          # Sunshine web UI answers with its login prompt when healthy
       - "[RESPONSE_TIME] < 5000"
   - name: Dockge
     <<: *route
