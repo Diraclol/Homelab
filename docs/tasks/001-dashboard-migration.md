@@ -106,3 +106,58 @@ docs updated, and every step's verification output recorded in this file under "
 - Screenshots: Outbox/dashboard-migration/homarr-desktop-1440x900-widgets.png, homarr-mobile-390x844-widgets.png,
   homarr-mobile-full-widgets.png. The headless phone shots overflow on the right; the same happens with the new items
   removed, so it predates this round (headless window width or the board's background CSS), not the new widgets.
+
+### 2026-12-08 Assistant + "what else to add" round
+- Board backed up first: /var/mnt/storage/backups/update-2026-12/homarr-board-before-assistant.json (600).
+- **Assistant** (Settings → Assistant; `assistant.updateConnection` + `updateConfiguration`): provider `custom`
+  (OpenAI-compatible), base URL `https://llm.fx504.duckdns.org/v1` (FreeLLMAPI via Caddy; the container reaches it,
+  `/readyz` 200), FreeLLMAPI key stored encrypted in Homarr, model `auto`, web search off, model discovery off, so the
+  chat offers only `auto` and threads cannot be switched to another model. Nothing can reach llama-swap or the GPU
+  while the model lab runs.
+  - Why not web-orch yet: web-orch `/v1` can pin `freellmapi/auto` (passthrough = exactly that target, no fallback
+    unless `web.fallback: true`), but the only existing `/v1` key is the OpenCode key (`v1, mcp, agents, roles`),
+    which is too broad for Homarr, and creating a new key was left for the credentials task. The status key gets 403 on `/v1`.
+  - Switch to web-orch later: `POST /api/keys {"name":"homarr-assistant","scopes":["v1"],"rate_limit_per_min":30}`
+    (admin key), then in Settings → Assistant set base URL `https://web.fx504.duckdns.org/v1`, paste the key, keep
+    discovery off, and set the model to `freellmapi/auto` during labs or `web/auto` / `web/local-first` afterwards.
+    If discovery is turned on there, the picker lists `local/*` models too.
+  - What it can access: it runs as the signed-in Homarr user (guests only see an "unavailable" card) and gets Homarr's
+    MCP tools for that user's permissions: apps, boards, widgets, the Glances integration (no auth, read-only).
+    Every mutation goes through Homarr's approval prompt, and there is no setting to turn tools off. With an
+    **admin** session that includes custom-widget authoring, board and app edits, `integration_request`, and the
+    Docker router's start/stop/restart (marked destructive). The Docker socket is bind-mounted `:ro`, which does
+    **not** block API writes. Least-privilege options: a non-admin Homarr user for daily use, and/or a read-only
+    docker-socket-proxy instead of the raw socket.
+  - Test: "Which apps are on my home board? … read-only" → 19 s, three read-only tool calls (`homarr_enableToolGroups`
+    board+app, `board_getBoardByName`, `app_all`), no approvals asked. The answer listed 8 of the 10 tiles and
+    mislabelled the section, so `auto` is fine for lookups but not exact. Test thread deleted.
+- **Added** (new section "Assistant & tools", base y6 10×4, mobile y16 3×11):
+  - Assistant widget: 5×4 desktop, 3×4 phone.
+  - **Local models** custom widget (definition `wrels3ez6gw72vxs1qvkqnf7`): web-orch `GET /api/local/slots` with
+    the existing **status**-scope key (same secret pattern as the web-orch widget; checked that neither key appears in
+    the anonymous board JSON). It shows the dispatcher state (e.g. "nothing loaded"), the swap-pause reason (e.g.
+    "GPU busy (external)"), local / local-fast / local-deep loaded/unloaded, and swaps today/last hour plus the mode.
+    Read-only; it never calls llama-swap. 3×2 desktop, 3×2 phone.
+  - **Repos & links** bookmarks (2×2; 3×2 phone): new apps GitHub (Diraclol), Homelab repo, Web repo, MacTrack
+    repo, Website (junguyen.me), plus the existing Homarr Docs app. Ping off.
+  - **Notes** notebook (5×2; 3×3 phone, toolbar off): a checklist of the pending credential items below.
+- **Needs credentials** (for the credentials task):
+  - Immich Server Stats: needs an API key with `user.read` and `server.statistics` (an admin user's key). It shows
+    photo and video counts, users, and library size. The docs list 11 permissions including `album.create` and
+    `user.update`, which are not needed for stats. **Do not** add Immich Album Carousel: it shows photos on a public board.
+  - web-orch v1-only key for the Assistant (above).
+  - A non-admin Homarr user.
+  - iCal Calendar: needs a private iCal URL (Google Calendar secret address).
+  - Optional: a GitHub token for the Releases widget (higher rate limit).
+- **Could install** (new services): Gatus (no secrets; health checks → Stats widget) or Uptime Kuma (status page
+  widget, Notifications); ntfy (Notifications widget, also handy for desk-phone); What's Up Docker (image updates,
+  fills the "deployed version" gap in Releases); docker-socket-proxy (GET-only) before any Docker widget or
+  Docker controls; Speedtest Tracker (needs an API token after install). Beszel, Netdata and Prometheus duplicate Glances. Tailscale has no Homarr integration.
+- **Available now, not added**: Docker containers widget (admin-only, so it is empty for guests; hide the `actions`
+  column; better after the socket proxy); Metric graph or Stats from Glances (e.g. GPU temp over time); RSS
+  (Releases already covers updates); Dash. (redundant with Glances).
+- **Avoid**: Homarr's llama.cpp widget/integration (polls `/metrics?model=` and `/slots`, which load models on
+  llama-swap); Caddy integration (the Stats widget reads the admin API `/reverse_proxy/upstreams` on :2019, which is
+  unauthenticated and can rewrite the whole config, so don't expose it to the Homarr container); Immich album carousel.
+- Screenshots (signed in): Outbox/dashboard-migration/homarr-desktop-1440x900-assistant.png,
+  homarr-phone-390x844-assistant.png, homarr-phone-390x844-assistant-scrolled.png.
