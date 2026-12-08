@@ -63,3 +63,11 @@ docs updated, and every step's verification output recorded in this file under "
   `homepage-desktop-1440x900.png`, `homepage-mobile-390x844.png`, `homarr-desktop-1440x900.png`, `homarr-mobile-390x844.png`, `homarr-mobile-scrolled-390x844.png`, `web-orch-embed-card.png`.
 - Stack mirrored to `stacks/homarr/` (compose + README, no `.env`, no appdata, no credentials) and committed as `Homarr: side-by-side test dashboard (Phase 2)`.
 - **Stopped before Phase 3**: Caddyfile unchanged, Homepage still running on 127.0.0.1:3001. Waiting for the user's OK on the screenshots.
+
+### 2026-12-08 polish round (v2)
+- Applied by OpenCode before its models ran out (Zen free quota → FreeLLMAPI upstream errors → local-deep 16k context
+  too small for the long session): Homepage wallpaper as board background, translucent One Dark Pro cards, tile
+  descriptions set on every app, disk usage bar with GB used/available in the Health card.
+- v2 screenshots copied to Drive/Outbox/dashboard-migration/ (homarr-*-v2.png) by the main session.
+- Open items seen in v2: the second disk row repeats /dev/nvme0n1p3 instead of /dev/sda1 (SATA); app tiles in this
+  layout do not show their descriptions; health rings still unlabelled. Cut-over still waiting for the owner's OK.
