@@ -1,4 +1,4 @@
-// DRAFT: not applied. OpenCode global permission policy for approving risky actions from the phone.
+// APPLIED 2026-12-08 (task #10) to ~/.config/opencode/opencode.jsonc, plus 7 trailing Immich glob/grep/read/edit/external_directory denies. Kept here as the reference copy. OpenCode global permission policy for approving risky actions from the phone.
 // Status: tested 2026-12-07 as a project-level config in ~/Workspace/ask-probe (results: OPENCODE-REMOTE.md, "Policy test results").
 //
 // How to apply (task #10). Do this in a quiet window: no `opencode run` running, `opencode api session.active` empty.

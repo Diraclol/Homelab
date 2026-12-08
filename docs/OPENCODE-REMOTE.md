@@ -197,3 +197,12 @@ unterminated quote, which bash rejects anyway. So in 2.4.5 the deny is cheap to 
   resets, agents on the default model fail. Switch to `freellmapi/auto` (which worked) or `local/local`.
 - To install the autostart unit, see `systemd/README.md`. Until it is installed, the server starts the first time an
   `opencode` command needs it after a reboot. A phone cannot start it.
+
+## Ask-permission policy: APPLIED 2026-12-08
+`~/.config/opencode/opencode.jsonc` now carries the policy from `docs/opencode-permissions.draft.jsonc` (211 global rules,
+135 ask) plus trailing Immich denies for glob/grep/read/edit/external_directory. Risky actions (sudo/package installs,
+git push, rm -r, edits outside the session folder, docker/systemctl changes, ...) ask on the phone; Immich paths are
+denied outright and stay last for every agent (checked with `opencode debug agents`). `opencode run` without `--auto`
+rejects every ask. Rollback: restore `/var/mnt/storage/backups/cleanup-2026-12-06/opencode.jsonc.pre-ask-policy-*` and
+`opencode reload`. Note: the first apply attempt loaded no global rules (merge script picked up "permissions" from a
+comment); it was restored within a minute and redone with a parse check before reload.
