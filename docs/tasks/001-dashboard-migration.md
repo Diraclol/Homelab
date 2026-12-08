@@ -71,3 +71,10 @@ docs updated, and every step's verification output recorded in this file under "
 - v2 screenshots copied to Drive/Outbox/dashboard-migration/ (homarr-*-v2.png) by the main session.
 - Open items seen in v2: the second disk row repeats /dev/nvme0n1p3 instead of /dev/sda1 (SATA); app tiles in this
   layout do not show their descriptions; health rings still unlabelled. Cut-over still waiting for the owner's OK.
+
+### 2026-12-08 Phase 3 cut-over (done on the owner's OK)
+- Wallpaper: owner picked #97 `dragon.jpg` from his Inbox zip (scaled to 2560 px for Homarr; original kept as stacks/homarr/dragon.jpg).
+- Fixes before cut-over: Glances pinned 4.5.10 + `glances.conf` hiding bind-mounts (disk list = NVMe + SATA); health rings trimmed to CPU load + CPU temp.
+- Caddyfile backed up to /var/mnt/storage/backups/update-2026-12/Caddyfile.pre-homarr; `@home` now proxies 127.0.0.1:7575; validated + reloaded.
+- Checks: home/photos/web/files/opencode/tv all 200 via `--resolve`; home serves Homarr; Homarr login 200; web-orch embed CSP allows home.fx504.
+- Homepage stopped (not removed). Rollback: set `@home` back to 127.0.0.1:3001, `caddy reload`, `docker compose start` in stacks/homepage. Remove after 2 weeks (~2026-12-22).

@@ -3,7 +3,9 @@
 }
 
 (headers) {
-	header {
+	# web-orch sends its own security headers (its SPEC section 24), so the shared ones skip it
+	@not_web not host web.fx504.duckdns.org
+	header @not_web {
 		X-Frame-Options "SAMEORIGIN"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin"
@@ -30,7 +32,8 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 
 	@home host home.fx504.duckdns.org
 	handle @home {
-		reverse_proxy 127.0.0.1:3001
+		# 2026-12-08: Homarr (stacks/homarr). Rollback: 127.0.0.1:3001 = Homepage.
+		reverse_proxy 127.0.0.1:7575
 	}
 
 	@glances host glances.fx504.duckdns.org
@@ -92,6 +95,7 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 
 	@web host web.fx504.duckdns.org
 	handle @web {
+		header X-Robots-Tag "noindex, nofollow, nosnippet, noarchive"
 		reverse_proxy 127.0.0.1:8095
 	}
 
