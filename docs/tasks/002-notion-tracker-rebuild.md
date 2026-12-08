@@ -39,4 +39,22 @@ Apply the chosen improvements to the COPY only, verify by re-reading, and report
 Original untouched (verify its row count and last-edited times are unchanged), improved copy live and verified, export + report in
 Outbox, every step's evidence appended below.
 
+## Launch (OpenCode)
+Model `web/local-deep` (local Qwen3.6-35B through web-orch, 64k context). Start only after the local-deep probation run
+is recorded in web-orch. Prompt:
+
+> Do Task 002 from ~/homelab/docs/tasks/002-notion-tracker-rebuild.md, phases 0, 1 and 2, then stop.
+> - Keep your context small: do the Notion work in Python scripts under ~/Workspace/task002/ that write JSON/CSV/markdown
+>   to /var/mnt/storage/drive/Outbox/notion-tracker-2026-12-08/, and print only counts and short summaries.
+>   Load the token in the script from ~/.config/secrets/notion.env; never print it.
+> - Before any Notion write (phase 1), ask once on the phone: `~/.local/share/desk-phone/phone.py ask "Task 002: create
+>   the copy?" "<what will be created, in Course Work V2>" yes no`, poll `phone.py check <id>` every minute, and only
+>   continue on "yes". Never write to the original database or its rows.
+> - Prove phase 1 by re-reading Notion: row count 87 in the copy, a field-by-field diff of every row (0 differences),
+>   and the original's row count and last_edited_time unchanged (2026-11-16T20:53:00Z). Anything you claim must be in
+>   the evidence files.
+> - Phase 2: write the improvement options to the Outbox as a short markdown file, post them with `phone.py ask` as a
+>   multi-choice question, and stop.
+> - Post a `phone.py note` after each phase. Append the evidence to the Log section of the task file.
+
 ## Log
