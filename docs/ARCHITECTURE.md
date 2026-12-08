@@ -32,7 +32,6 @@ stays pinned. All state lives on the data disk.
 | `opencode.` | OpenCode server (LAN/tailnet clients only) | `127.0.0.1:4096` |
 | `dockge.` | Dockge | `127.0.0.1:5001` |
 | `glances.` | Glances | `127.0.0.1:61208` |
-| `cockpit.` | Cockpit (host admin) | `127.0.0.1:9090` |
 | `tv.` | Moonlight Web | `127.0.0.1:8080` |
 | `stream.` | Sunshine web UI | `127.0.0.1:47990` |
 

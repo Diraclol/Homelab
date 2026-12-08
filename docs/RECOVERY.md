@@ -34,7 +34,6 @@ Moonlight low FPS on an idle desktop   → damage-based capture. Judge in a game
 KDE "limited connectivity"             → cries wolf; verify with ping
 SELinux/setroubleshootd transient fails→ cosmetic Fedora noise
 hid-playstation DualSense probe errors → harmless on clone controllers
-Cockpit "couldn't connect: No such file"→ routine session cleanup
 Glances Intel-GPU metric wrong         → unreliable in a container
 moonlight-web ICE "missing transport"  → logged during teardown
 moonlight-web connect() failed: 111    → IPv6 ::1 tried first

@@ -33,7 +33,7 @@ After changing a live stack, mirror it into `stacks/` and add one line to the ch
 | wud | `getwud/wud:9.10.1` (watch only, 256 MB cap) | no route (Homarr reaches `wud:3000`) |
 | socket-proxy | `wollomatic/socket-proxy:1.14.0` ×2 (GET-only, 32 MB cap each) | internal networks only |
 
-Outside Docker: Sunshine (flatpak, `stream.`), Cockpit (`cockpit.`), KRdp (Tailscale only), OpenCode server
+Outside Docker: Sunshine (flatpak, `stream.`), KRdp (Tailscale only), OpenCode server
 (`opencode.`, [OPENCODE.md](OPENCODE.md)). `stacks/llamacpp` is stopped and kept as the rollback for llamaswap.
 
 Local LLM slots on llamaswap: `local` (Qwen3.5-4B, resident), `local-fast` (MiniCPM5-2B), `local-deep`
@@ -71,3 +71,4 @@ One line per change, oldest first. Details live in the linked docs or the git hi
 | 2026-12-08 | web-orch: draggable agent graph, then the local dispatcher in suggest mode ([LLAMA-SWAP-WEB-ORCH.md](LLAMA-SWAP-WEB-ORCH.md)); earlier images kept as `web-orch:pre-*` for rollback |
 | 2026-12-08 | Docs shortened; dated write-ups moved to `docs/archive/` |
 | 2026-12-08 | Homarr reads Docker through a GET-only socket proxy (raw socket removed); Gatus uptime checks (`status.`), What's Up Docker (watch only), Containers, Uptime, CPU trend and Image updates widgets |
+| 2026-12-08 | Cockpit removed (unit disabled, route gone); `local-deep` at 64k context is OpenCode's default model; gpt-oss-120b SSD test done and the model deleted; KRdp works from Windows with saved credentials |

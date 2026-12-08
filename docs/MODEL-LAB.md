@@ -292,8 +292,8 @@ container (page cache included). Details and all numbers: [model-lab/gpt-oss-120
 - **Rest of the box:** stayed responsive (web-orch `/health` 1-4 ms, `docker ps` 85-146 ms median vs 63 ms idle,
   Immich/web-orch/Homarr healthy, MemAvailable >= 17.7 GiB thanks to the cap), but the shared SSD is ~80 % busy.
 - **Verdict:** not usable, even for slow "think hard" questions (a 300-word answer with reasoning takes about an
-  hour). **No `local-huge` alias** recommended. It would take ~64 GB of RAM to keep the experts cached. The file is
-  still in `/var/mnt/storage/models/gpt-oss-120b/` (63.4 GB); delete it unless a RAM upgrade is planned.
+  hour). **No `local-huge` alias** recommended. It would take ~64 GB of RAM to keep the experts cached. The 63.4 GB file
+  was deleted after the test (2026-12-08).
 
 ## Production config (stacks/llamacpp, rollback only)
 `compose.yaml` (live: `/var/mnt/storage/docker/stacks/llamacpp/`, repo copy: `~/homelab/stacks/llamacpp/`):

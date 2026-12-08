@@ -32,5 +32,5 @@ git -C ~/homelab grep -l 'fx504.duckdns.org'
 ## Maybe later: one public app through a tunnel
 
 OpenTunnel (https://opentunnel.xyz/) or Cloudflare Tunnel + Access, for **one** specific app, never the homelab as a
-whole. Never OpenCode, Immich admin, Files, Dockge or Cockpit. Strong auth in front, rate limiting, logging, and a
+whole. Never OpenCode, Immich admin, Files or Dockge. Strong auth in front, rate limiting, logging, and a
 note in STATE.md of what is public. No agent enables a tunnel or `opencode pair --remote` on its own.

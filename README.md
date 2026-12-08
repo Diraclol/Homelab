@@ -29,8 +29,8 @@ wildcard Let's Encrypt certificate, reachable from anywhere over Tailscale and f
 | `wud` | What's Up Docker | Shows which containers have newer images (watch only) |
 | `socket-proxy` | socket-proxy (wollomatic) | Read-only Docker API for Homarr and WUD; no host port |
 
-Also on the host: OpenCode (AI coding agent, user service, phone approvals), Cockpit, and KRdp as a Tailscale-only
-remote-desktop fallback.
+Also on the host: OpenCode (AI coding agent, user service, phone approvals; default model the local Qwen3.6-35B) and
+KRdp (Windows Remote Desktop over Tailscale).
 
 ## Design
 

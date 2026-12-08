@@ -7,64 +7,40 @@ Served at `https://home.fx504.duckdns.org` through Caddy. Setup history: [`docs/
 | | |
 |---|---|
 | Image | `ghcr.io/homarr-labs/homarr:v2.16.0` (pinned) |
-| Container | `homarr` |
-| Port | `127.0.0.1:7575` → `7575` (loopback only; Caddy serves it as `home.`) |
-| Data | `./appdata` (SQLite/libSQL DB, icons, generated secrets — never committed) |
-| Secrets | `.env` with `SECRET_ENCRYPTION_KEY` (64 hex chars), mode 600, never committed |
+| Container | `homarr`, port `127.0.0.1:7575` (loopback only; Caddy serves it as `home.`) |
+| Data | `./appdata` (SQLite DB, uploaded icons and wallpaper, generated secrets — never committed) |
+| Secrets | `.env` with `SECRET_ENCRYPTION_KEY` (mode 600, never committed). Widget/integration keys live encrypted in the DB. |
+| Docker | Read-only, through `stacks/socket-proxy` (`socket-proxy-homarr`, GET-only); no raw socket. Start socket-proxy first. |
 | Memory limit | 1 GB |
-| Docker access | `/var/run/docker.sock` bind-mounted **read-only** + `group_add` with the host docker GID (`958`) so the Docker integration can list containers |
-
-Admin credentials for the test instance: `ADMIN-CREDENTIALS.txt` next to this stack (mode 600, not committed).
-
-## Run
 
 ```sh
-cd /var/mnt/storage/docker/stacks/homarr
-docker compose up -d
+cd /var/mnt/storage/docker/stacks/homarr && docker compose up -d
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:7575/boards/home   # 200
 ```
 
-The board is public (`isPublic: true`) so it can be screenshotted and later served by Caddy without a login.
-Anything that changes the board needs the admin session.
+## Board "home"
 
-## What was migrated
+12-column desktop layout with a Status sidebar; phone layout 3 columns.
 
-Every Homepage tile and widget, grouped like the old `System` / `Homelab` sections:
+| Section | Widgets |
+|---|---|
+| Homelab | Clock, Weather (Ottawa), System resources (Glances), app tiles: Dockge, Immich, web-orch, FreeLLMAPI, Sunshine, Files, Moonlight Web, Glances, OpenCode, Status |
+| Status (sidebar) | Health (CPU load + temp, NVMe and SATA disks), Releases (8 tracked projects), Image updates (What's Up Docker) |
+| Models & repos | web-orch status (custom widget → `/api/widget`), Local models (custom widget → web-orch `/api/local/slots`), Repos & links |
+| Containers & uptime | Containers (admin only, actions hidden), Uptime (Gatus), CPU trend (Glances graph) |
+| Assistant & notes | Assistant (FreeLLMAPI `auto`, discovery off), Notes |
 
-| Homepage | Homarr | Data source |
-|---|---|---|
-| CPU / Memory / GPU bars, NVMe + SATA storage bars, Ethernet throughput | `systemResources` widget (CPU, MEM, GPU, disk, network) | Glances integration, `http://192.168.4.38:61208` (API v4) |
-| CPU temp / load / memory / GPU ring gauges | `healthMonitoring` widget | same Glances integration |
-| Storage NVMe (`/nvme`) + SATA (`/var/mnt/storage`) | disk rows inside `systemResources` | Glances |
-| Glances / Cockpit / Dockge tiles | `app` tiles | direct links |
-| Immich tile | `app` tile | `https://photos.fx504.duckdns.org` |
-| Immich stats widget (users/photos/videos/storage) | **not migrated** — see below | — |
-| web-orch tile | `app` tile | `https://web.fx504.duckdns.org` |
-| web-orch status (tiers, tok/s, agents) | `iframe` widget, `https://web.fx504.duckdns.org/embed/status?layout=card#key=…` | web-orch `/embed/status` |
-| FreeLLMAPI / Sunshine / Files / Moonlight Web tiles | `app` tiles | direct links |
-| logo / datetime / openmeteo Ottawa | Homarr branding + `clock` + `weather` widgets (Ottawa 45.4215,-75.6972, °C) | built in |
-| Docker container status dots | `app.pingUrl` status dots (Homarr's `dockerContainers` widget needs an admin session, so it cannot be shown on a public board) | Docker ping via Homarr |
-| bookmarks / proxmox / kubernetes | were empty in Homepage — nothing to migrate | — |
+Look: One Dark Pro colours, dragon wallpaper (`/var/mnt/storage/docker/stacks/homarr/dragon.jpg`, uploaded as media).
 
-## Known gaps
+## Editing
 
-- **Immich server stats widget**: Homarr's `immich` integration calls `/api/users/me` and `/api/users`, but the
-  Immich API key used by Homepage is scoped to `server.statistics` only (`user.read` → 403). The integration test
-  therefore fails at creation. The Immich tile works; to get the stats widget, create an Immich API key with
-  `user.read` and add the integration in the Homarr UI (Settings → Integrations).
-- **Docker container table**: `docker.getContainers` requires the `admin` permission, so the widget would show a
-  permission error to anonymous visitors. Per-app ping dots give the same up/down signal as Homepage's status dots.
-- web-orch `/embed/status` must allow the dashboard origin in `frame_ancestors` (set in
-  `/var/mnt/storage/docker/stacks/web-orch/config/config.toml`; the 2026-12-08 pre-change copy is in
-  `/var/mnt/storage/backups/2026-12-08/web-orch-config.toml`). For the test port the value is
-  `http://127.0.0.1:7575`; `https://home.fx504.duckdns.org` is already listed for Phase 3.
+- UI: log in as the admin, then Edit mode. API: the OpenCode `homarr` skill / `~/.local/bin/homarr-api` (backs up the
+  board first; `board.saveBoard` deletes anything you omit).
+- Never add Homarr's llama.cpp widget (it polls endpoints that make llama-swap load models), the Caddy integration
+  (unauthenticated admin API) or the Immich album carousel (would show photos on the board).
 
-## Theme
+## Needs credentials (not set up)
 
-One Dark Pro via the board settings: primary `#61afef`, body `#282c34`, cards `#21252b`, text `#abb2bf`,
-secondary `#c678dd`. Custom CSS lives on the board (not in this repo).
-
-## Screenshots
-
-Old vs new, desktop 1440×900 and phone 390×844:
-`/var/mnt/storage/drive/Outbox/dashboard-migration/`
+Immich read-only API key (`user.read` + `server.statistics`) for photo stats; a web-orch v1-only key so the Assistant
+can route through web-orch; a non-admin Homarr user for daily use; optional iCal URL (Calendar) and GitHub token
+(higher Releases rate limit).

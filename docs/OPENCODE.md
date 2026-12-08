@@ -14,7 +14,7 @@ OpenCode has no automatic failover; switch with `/models` or by picking an agent
 | | | `local/local-fast` (MiniCPM5-2B) | read-only lookups and summaries |
 | | | `local/local-deep` (Qwen3.6-35B-A3B, 64k context, on demand, ~6 tok/s) | **the default**; passed the probation (13/13 at 16k and at 64k) |
 | 2 | OpenCode Zen free | `opencode/deepseek-v4.1-flash-free` | fallback after `local/local-deep` |
-| 3 | FreeLLMAPI on `127.0.0.1:8082` | `freellmapi/auto` | last resort; temporary default while a model lab uses the GPU |
+| 3 | FreeLLMAPI on `127.0.0.1:8082` | `freellmapi/auto` | last resort; used as the default only while a model lab has the GPU |
 
 Default since 2026-12-08: `local/local-deep` (a cold swap-in takes ~28 s, warm ~4 s).
 
