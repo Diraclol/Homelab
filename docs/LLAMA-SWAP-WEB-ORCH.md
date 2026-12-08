@@ -80,3 +80,8 @@ Installed: `stacks/llamaswap` on 127.0.0.1:8090 since 2026-12-08 ~02:20 (README 
   model's raw distribution, not the grammar-constrained one: for an enum `["chat","code","math"]` the chosen
   token `code` had logprob -0.78 with `coding` (-1.59) and `Code` (-2.46) as alternatives, which the grammar
   forbids. Renormalise over the enum values' first tokens before using it as a confidence.
+
+## Fixed 2026-12-08: think-off behind llama-swap
+`mcp-ask-local` failed because plain `/props` is 404 on llama-swap, so web-orch never saw the
+`enable_thinking` toggle. Fix: web-orch PR #3 honours `reasoning = "toggle"` on a model override, and the
+deployed config sets it on the `local` model. Smoke test all PASS. Rollback tag: `web-orch:pre-think-fix`.
