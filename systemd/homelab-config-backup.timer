@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly homelab config backup at 03:30 (after the 01:45-02:15 Immich dump, before ~04:00 uupd)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

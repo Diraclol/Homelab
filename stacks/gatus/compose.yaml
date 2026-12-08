@@ -14,6 +14,7 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    env_file: .env                    # NTFY_TOKEN (write-only ntfy token for alerts), mode 600
     environment:
       GATUS_CONFIG_PATH: /config/config.yaml
       GATUS_LOG_LEVEL: WARN

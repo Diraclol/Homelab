@@ -1,0 +1,17 @@
+# ntfy server config (repo copy: ~/homelab/stacks/ntfy/config/server.yml). No secrets here.
+base-url: "https://ntfy.fx504.duckdns.org"
+listen-http: ":8080"
+behind-proxy: true
+
+cache-file: "/var/lib/ntfy/cache.db"
+cache-duration: "72h"
+
+auth-file: "/var/lib/ntfy/user.db"
+auth-default-access: "deny-all"
+
+# no sign-up, no reservations, no attachments, no e-mail, no web push
+enable-signup: false
+enable-login: true
+enable-reservations: false
+
+log-level: info

@@ -34,6 +34,8 @@ stays pinned. All state lives on the data disk.
 | `glances.` | Glances | `127.0.0.1:61208` |
 | `tv.` | Moonlight Web | `127.0.0.1:8080` |
 | `stream.` | Sunshine web UI | `127.0.0.1:47990` |
+| `status.` | Gatus uptime page | `127.0.0.1:8087` |
+| `ntfy.` | ntfy push alerts (LAN/tailnet clients only) | `127.0.0.1:8088` |
 
 Every published container port binds `127.0.0.1`, so only Caddy (host network) reaches the services and nothing
 bypasses the proxy.

@@ -1,0 +1,40 @@
+name: ntfy
+# ntfy push notifications for the phone (Gatus alerts, backup failures). Caddy: ntfy.fx504.duckdns.org
+# (LAN/tailnet/loopback only). Auth: deny-all by default; users and tokens live in ./data/user.db
+# (created with `docker exec ntfy ntfy user|access|token ...`). Gatus (host network) publishes to
+# http://127.0.0.1:8088 with a write-only token. Hardened: non-root, read-only rootfs, no capabilities.
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.38.4
+    container_name: ntfy
+    restart: unless-stopped
+    command: serve
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      TZ: America/Toronto
+    volumes:
+      - ./config/server.yml:/etc/ntfy/server.yml:ro
+      - ./data:/var/lib/ntfy
+    tmpfs:
+      - /tmp:size=16m
+    ports:
+      - "127.0.0.1:8088:8080"
+    networks: [default, homarr_default]   # Homarr's Notifications widget reads http://ntfy:8080
+    mem_limit: 64m
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --tries=1 -O - http://127.0.0.1:8080/v1/health | grep -q '\"healthy\":true'"]
+      interval: 60s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }
+
+networks:
+  homarr_default:
+    external: true      # same pattern as stacks/wud: lets Homarr reach ntfy by name

@@ -4,7 +4,7 @@
 
 ```
 Containers up?       docker ps --format '{{.Names}}\t{{.Status}}'
-Every route?         for h in home photos files llm web dockge glances tv stream opencode; do
+Every route?         for h in home photos files llm web dockge glances tv stream opencode status ntfy; do
                        curl -s -o /dev/null -w "$h %{http_code}\n" --resolve $h.fx504.duckdns.org:443:192.168.4.38 \
                          https://$h.fx504.duckdns.org; done          (200/30x; stream 401 = login)
 DNS record right?    dig +short @ns1.duckdns.org fx504.duckdns.org A   → 192.168.4.38
@@ -17,6 +17,8 @@ Sunshine serving?    curl -s "http://127.0.0.1:47989/serverinfo?uniqueid=0123456
 Sunshine mTLS?       curl -k -sv https://127.0.0.1:47984/serverinfo 2>&1 | head -25
                      ("Request CERT" then the connection dies = normal, it wants a client cert)
 Timers alive?        systemctl --user list-timers; systemctl list-timers duckdns-pin-lan.timer
+Last config backup?  ls -lt ~/backups/homelab-configs | head -4; journalctl --user -u homelab-config-backup -n 3
+Alerts reach ntfy?   Gatus status page shows the checks; the Homarr "Alerts (ntfy)" widget lists recent alerts
 Battery cap?         grep . /sys/class/power_supply/BAT*/charge_control_end_threshold   → 80
 Groups intact?       groups        (only the user = the Dockge bulk-update incident)
 Disk?                df -h /var/mnt/storage /tmp
@@ -44,6 +46,40 @@ Sunshine "not authorized" log lines    → dashboard polling the web UI without 
 
 A Sunshine SIGTRAP coredump is **not** noise: each one is a failed connection attempt (INCIDENTS 2026-12-06).
 
+## Config backup
+
+`homelab-config-backup.timer` (user unit, 03:30 nightly, `Persistent=true`, nice/idle I/O) runs
+`~/.local/bin/homelab-config-backup` (repo copy: [systemd/](../systemd/README.md)). Output on the NVMe:
+`~/backups/homelab-configs/homelab-configs-<date>_<time>.tar.zst` + `.sha256` + `.manifest.txt`, mode 600 in a 700
+directory, newest 7 kept. About 22 MB and 5-7 s per run. A failure posts to ntfy (`fx504-alerts`).
+
+- **In it:** `/var/mnt/storage/docker/stacks/*` (compose, `.env`, config, app data incl. Caddy certs), `~/.config/opencode`,
+  `~/.config/secrets`, `~/.config/systemd/user`, small scripts in `~/.local/bin`, Sunshine config (no logs). From the
+  model lab only `stacks/llamacpp/lab/**/*.md|json`.
+- **Never in it:** photos (`/var/mnt/storage/immich` is not read; only the immich stack's `compose.yaml`/`.env`), Docker
+  images, models, `tmp-lab`, caches, logs.
+- **Databases** (web-orch, homarr, gatus, files, freellmapi, wud, dockge, ntfy): every SQLite file is copied with the SQLite
+  online backup API from a read-only connection, then `PRAGMA integrity_check`; `-wal`/`-shm` are left out. The
+  manifest lists each DB and its check. Root-only paths (`stacks/caddy/data`, `stacks/caddy/config`) are read by a
+  throwaway `alpine` container (read-only mount, no network); the archive is always written by `jguy`.
+- It lives on the same machine as the data (other disk only). Copy an archive off the host now and then.
+
+Restore (stop the app first; tar keeps paths relative to the archive root):
+
+```
+cd ~/backups/homelab-configs && sha256sum -c homelab-configs-<stamp>.tar.zst.sha256
+tar --zstd -tvf homelab-configs-<stamp>.tar.zst | less                 # or read the .manifest.txt
+mkdir -p /var/mnt/storage/tmp-lab/restore && tar --zstd -xf homelab-configs-<stamp>.tar.zst \
+  -C /var/mnt/storage/tmp-lab/restore stacks/web-orch          # one stack (or home/.config/opencode, ...)
+docker compose -f /var/mnt/storage/docker/stacks/web-orch/compose.yaml stop
+cp -a /var/mnt/storage/tmp-lab/restore/stacks/web-orch/. /var/mnt/storage/docker/stacks/web-orch/
+rm /var/mnt/storage/docker/stacks/web-orch/data/web.db-wal /var/mnt/storage/docker/stacks/web-orch/data/web.db-shm 2>/dev/null
+docker compose -f /var/mnt/storage/docker/stacks/web-orch/compose.yaml up -d && rm -r /var/mnt/storage/tmp-lab/restore
+```
+
+Root-owned paths (`stacks/caddy/data`, `dockge/data`) need the copy done by a throwaway container or by the user with
+sudo. Never restore a Caddyfile by replacing the file (single-file bind mount): write its content in place.
+
 ## Disaster recovery
 
 ### A. OS broken, data disk fine (most likely)
@@ -64,14 +100,14 @@ A Sunshine SIGTRAP coredump is **not** noise: each one is a failed connection at
    boot-delay drop-in and the health-check timer. Re-pair Moonlight.
 9. moonlight-web: deploy, re-apply the guest-account and cookie settings from the private notes, then pair admin AND
    guest separately from a clean Sunshine client list.
-10. User units: `files-deny-hidden.timer`, `opencode-serve.service`, the KRdp drop-in. Enable lingering
+10. User units: `files-deny-hidden.timer`, `opencode-serve.service`, `homelab-config-backup.timer`, the KRdp drop-in. Enable lingering
     (`loginctl enable-linger`) so user timers run without a login.
 11. Run the quick checks above.
 
 ### B. The 1 TB disk died
 
 Photos are unrecoverable (accepted risk, no backup). Everything else is rebuildable from this repo plus the
-password manager. Coursework lives in Notion, off this machine.
+password manager, and the nightly config archive on the NVMe restores the app databases and `.env` files. Coursework lives in Notion, off this machine.
 
 ### C. One container misbehaving
 

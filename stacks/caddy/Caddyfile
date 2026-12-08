@@ -97,6 +97,17 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 		reverse_proxy 127.0.0.1:8087
 	}
 
+	# ntfy push server for phone alerts (stacks/ntfy). LAN/tailnet/loopback clients only.
+	@ntfy {
+		host ntfy.fx504.duckdns.org
+		remote_ip 127.0.0.0/8 ::1 192.168.4.0/22 100.64.0.0/10 fd7a:115c:a1e0::/48
+	}
+	handle @ntfy {
+		reverse_proxy 127.0.0.1:8088 {
+			flush_interval -1
+		}
+	}
+
 	handle {
 		redir https://home.fx504.duckdns.org{uri}
 	}

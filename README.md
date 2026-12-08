@@ -1,7 +1,7 @@
 # Homelab
 
 Self-hosted services on one repurposed laptop (Asus TUF FX504: i5-8300H, 24 GB RAM, GTX 1050) running Bazzite, an
-immutable Fedora-based OS. 14 containers in 10 Docker Compose stacks, every service on its own HTTPS hostname with a
+immutable Fedora-based OS. 19 containers in 14 Docker Compose stacks, every service on its own HTTPS hostname with a
 wildcard Let's Encrypt certificate, reachable from anywhere over Tailscale and from nowhere else.
 
 ![Homarr Dashboard](docs/img/homelab-dashboard.jpg)
@@ -25,11 +25,12 @@ wildcard Let's Encrypt certificate, reachable from anywhere over Tailscale and f
 | `moonlight-web` | Moonlight Web + Sunshine | Game and desktop streaming to a browser or the TV |
 | `dockge` | Dockge | Compose stack UI |
 | `glances` | Glances | Host monitoring |
-| `gatus` | Gatus | Uptime checks for every route (`status.`) |
+| `gatus` | Gatus | Uptime checks for every route (`status.`), alerts to ntfy |
+| `ntfy` | ntfy | Push notifications to the phone (`ntfy.`): down/recovered alerts, backup failures |
 | `wud` | What's Up Docker | Shows which containers have newer images (watch only) |
 | `socket-proxy` | socket-proxy (wollomatic) | Read-only Docker API for Homarr and WUD; no host port |
 
-Also on the host: OpenCode (AI coding agent, user service, phone approvals; default model the local Qwen3.6-35B) and
+Also on the host: a nightly config + database backup to the NVMe ([RECOVERY](docs/RECOVERY.md#config-backup)), OpenCode (AI coding agent, user service, phone approvals; default model the local Qwen3.6-35B) and
 KRdp (Windows Remote Desktop over Tailscale).
 
 ## Design

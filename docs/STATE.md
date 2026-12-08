@@ -15,7 +15,7 @@ After changing a live stack, mirror it into `stacks/` and add one line to the ch
 
 ## Services
 
-18 containers in 13 Compose stacks, plus OpenCode as a user service.
+19 containers in 14 Compose stacks, plus OpenCode as a user service.
 
 | Stack | Image | URL |
 |---|---|---|
@@ -23,13 +23,14 @@ After changing a live stack, mirror it into `stacks/` and add one line to the ch
 | homarr | `homarr:v2.16.0` | `home.` |
 | immich | server + ML `v3.4.2`, Postgres 14 (VectorChord), Valkey 9 | `photos.` |
 | files | `gtstef/filebrowser:2.1.0-stable` | `files.` |
-| freellmapi | `freellmapi:v0.16.67` | `llm.` |
+| freellmapi | `freellmapi:v0.16.70` | `llm.` |
 | web-orch | `web-orch:local` (built from `Diraclol/Web`) | `web.` |
 | llamaswap | `llama-swap:unified-cuda` + keeper | `127.0.0.1:8090` (no route) |
 | dockge | `louislam/dockge:1` | `dockge.` |
 | glances | `glances:ubuntu-4.5.10-full` | `glances.` |
 | moonlight-web | `moonlight-web-stream:v2.10.0` | `tv.` |
-| gatus | `twinproduction/gatus:v5.38.0` (host net, 96 MB cap) | `status.` (`127.0.0.1:8087`) |
+| gatus | `twinproduction/gatus:v5.38.0` (host net, 96 MB cap), alerts to ntfy | `status.` (`127.0.0.1:8087`) |
+| ntfy | `binwiederhier/ntfy:v2.38.4` (deny-all auth, 64 MB cap) | `ntfy.` (`127.0.0.1:8088`, LAN/tailnet only) |
 | wud | `getwud/wud:9.10.1` (watch only, 256 MB cap) | no route (Homarr reaches `wud:3000`) |
 | socket-proxy | `wollomatic/socket-proxy:1.14.0` ×2 (GET-only, 32 MB cap each) | internal networks only |
 
@@ -44,7 +45,8 @@ Local LLM slots on llamaswap: `local` (Qwen3.5-4B, resident), `local-fast` (Mini
 - One stream at a time on Sunshine; no clipboard sync for browser guests.
 - Sunshine misses some connections until the upstream portal fix reaches Flathub stable ([REMOTE-DESKTOP.md](REMOTE-DESKTOP.md)).
 - The battery reads 100 % for days at a time; the 80 % cap stops charging, it doesn't drain.
-- No photo backup (accepted risk).
+- No photo backup (accepted risk). Configs and app databases: nightly archive on the NVMe only (same machine).
+- Phone alerts arrive only while the phone is on the LAN or the tailnet (`ntfy.` is not public).
 
 ## Changelog
 
@@ -72,3 +74,4 @@ One line per change, oldest first. Details live in the linked docs or the git hi
 | 2026-12-08 | Docs shortened; dated write-ups moved to `docs/archive/` |
 | 2026-12-08 | Homarr reads Docker through a GET-only socket proxy (raw socket removed); Gatus uptime checks (`status.`), What's Up Docker (watch only), Containers, Uptime, CPU trend and Image updates widgets |
 | 2026-12-08 | Cockpit removed (unit disabled, route gone); `local-deep` at 64k context is OpenCode's default model; gpt-oss-120b SSD test done and the model deleted; KRdp works from Windows with saved credentials |
+| 2026-12-08 | Nightly config + SQLite backup to the NVMe (`homelab-config-backup.timer`, 03:30, keep 7); ntfy (`ntfy.`) with Gatus down/recovered alerts and a Homarr Alerts widget; FreeLLMAPI v0.16.70; Homarr Website tile uses the site favicon |

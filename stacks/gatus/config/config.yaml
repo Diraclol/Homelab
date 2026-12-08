@@ -1,7 +1,8 @@
 # Gatus config for fx504 (repo copy: ~/homelab/stacks/gatus/config/config.yaml).
 # Routes are checked through Caddy (https://<name>.fx504.duckdns.org, DNS -> 192.168.4.38) without
 # following redirects, so a route that falls through to the catch-all redirect counts as down.
-# No alerting configured (ntfy is an option). Never add llama-swap /props, /slots, /metrics or
+# Alerts: ntfy topic fx504-alerts (stacks/ntfy) on down after 3 failed checks and on recovery; the
+# write-only token comes from ../.env (NTFY_TOKEN). Never add llama-swap /props, /slots, /metrics or
 # /upstream here: those load models. /health is safe.
 web:
   address: 127.0.0.1
@@ -9,6 +10,19 @@ web:
 storage:
   type: sqlite
   path: /data/data.db
+alerting:
+  ntfy:
+    url: http://127.0.0.1:8088          # direct to ntfy on loopback, not through Caddy
+    topic: fx504-alerts
+    token: ${NTFY_TOKEN}
+    priority: 4
+    click: https://status.fx504.duckdns.org
+    default-alert:
+      enabled: true
+      failure-threshold: 3
+      success-threshold: 2
+      send-on-resolved: true
+
 ui:
   title: fx504 status
   header: fx504 status
@@ -22,6 +36,8 @@ x-route: &route
   client:
     timeout: 10s
     ignore-redirect: true
+  alerts:
+    - type: ntfy
 
 endpoints:
   - name: Home (Homarr)
@@ -91,6 +107,13 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
       - "[RESPONSE_TIME] < 5000"
+  - name: ntfy
+    <<: *route
+    url: https://ntfy.fx504.duckdns.org/v1/health
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].healthy == true"
+      - "[RESPONSE_TIME] < 5000"
 
   - name: llama-swap /health
     group: Health
@@ -98,6 +121,8 @@ endpoints:
     interval: 60s
     client:
       timeout: 5s
+    alerts:
+      - type: ntfy
     conditions:
       - "[STATUS] == 200"
       - "[BODY] == OK"
@@ -108,6 +133,8 @@ endpoints:
     interval: 60s
     client:
       timeout: 5s
+    alerts:
+      - type: ntfy
     conditions:
       - "[STATUS] == 200"
       - "[BODY].status == ok"

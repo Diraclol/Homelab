@@ -12,6 +12,7 @@ Copies of the host's units. System units live in `/etc/systemd/system/`, user un
 | `krdp-10-homelab.conf` | user drop-in | `app-org.kde.krdpserver.service.d/10-homelab.conf`: KRdp on the Tailscale IP only |
 | `files-deny-hidden.service` + `.timer` | user | every minute: re-applies FileBrowser Quantum's deny rules for new dot-paths |
 | `opencode-serve.service` | user | OpenCode server on `127.0.0.1:4096` (port pinned in `~/.config/opencode/service.json`). See `docs/OPENCODE.md` |
+| `homelab-config-backup.py` + `.service` + `.timer` | user | nightly 03:30: configs + consistent SQLite snapshots to `~/backups/homelab-configs/` (keep 7); failures go to ntfy. See `docs/RECOVERY.md` |
 
 ## Install
 
@@ -30,6 +31,11 @@ systemctl --user daemon-reload && systemctl --user enable --now files-deny-hidde
 # OpenCode server (in a quiet window: stopping the old server ends open sessions for a few seconds)
 cp ~/homelab/systemd/opencode-serve.service ~/.config/systemd/user/
 systemctl --user daemon-reload && opencode service stop; systemctl --user enable --now opencode-serve.service
+
+# Nightly config backup (script lives in ~/.local/bin without the .py)
+install -m755 ~/homelab/systemd/homelab-config-backup.py ~/.local/bin/homelab-config-backup
+cp ~/homelab/systemd/homelab-config-backup.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload && systemctl --user enable --now homelab-config-backup.timer
 ```
 
 User timers need lingering (`loginctl enable-linger`) to run without a login.

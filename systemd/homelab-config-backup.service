@@ -1,0 +1,14 @@
+[Unit]
+Description=Nightly homelab config + app DB backup to the NVMe (not photos)
+Documentation=file:///var/home/jguy/homelab/docs/RECOVERY.md
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/var/home/jguy/.local/bin/homelab-config-backup
+Nice=15
+IOSchedulingClass=idle
+CPUQuota=100%
+MemoryMax=1G
+TimeoutStartSec=30min
+UMask=0077
