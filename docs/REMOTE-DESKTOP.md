@@ -33,6 +33,11 @@ and some starts never open their ports). Sunshine aborts and is back in ~8 s; re
 Sunshine pre-releases and arrives with the next stable Flathub release. Full analysis:
 [archive/SUNSHINE-FORENSICS-2026-12-06.md](archive/SUNSHINE-FORENSICS-2026-12-06.md).
 
+**Don't mix KRdp and Sunshine.** While a KRdp session is open (or if Sunshine restarts during one), Sunshine's portal
+capture hangs: Moonlight connects, gets audio but no video, quits after 10 s, and Sunshine aborts on teardown. Use one
+at a time. After a KRdp session, if Moonlight shows no picture: `systemctl --user restart app-dev.lizardbyte.app.Sunshine.service`
+(the health check also restarts it within a few minutes). Seen 2026-12-08, see INCIDENTS.md.
+
 ## Moonlight Web (`tv.`)
 
 `mrcreativ3001/moonlight-web-stream:v2.10.0` (pinned), `network_mode: host` (WebRTC ICE needs the real interface).

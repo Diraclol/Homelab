@@ -20,6 +20,15 @@ RULE: NEVER edit moonlight-web's server/data.json while the container runs. It h
 
 ## Incidents
 
+### [2026-12-08] Moonlight Web: audio but no video, then Sunshine crashed — SOLVED (workaround)
+SYMPTOM: Moonlight Web connects, no picture, "Terminating connection due to lack of video traffic" after 10 s; Sunshine
+         logs "Fatal: Hang detected! Session failed to terminate" (exit 133), later restarts don't bind their ports.
+CAUSE:   a KRdp session was open (17:50-18:05). With it, Sunshine's XDG-portal screencast request never completes
+         (log stops after "[portalgrab] Loaded portal restore token from disk"); Sunshine restarted during the KRdp
+         session stayed broken until 18:41.
+FIX:     the health check's restart at 18:45, with no KRdp session, came up clean; Moonlight Web streamed again.
+RULE:    one remote-desktop tool at a time; restart Sunshine after using KRdp if Moonlight shows no video.
+
 ### [2026-07-20, refined 07-28] Sunshine dead after every reboot — SOLVED
 
 ```
