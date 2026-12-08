@@ -1,7 +1,7 @@
 # Homelab
 
 Self-hosted services on a single repurposed laptop (Asus TUF FX504, i5-8300H, 24 GB RAM,
-GTX 1050) running Bazzite, an immutable Fedora-based OS. Twelve containers across nine
+GTX 1050) running Bazzite, an immutable Fedora-based OS. Fourteen containers across ten
 Docker Compose stacks, every service behind HTTPS on a wildcard Let's Encrypt certificate,
 reachable from anywhere over Tailscale with nothing exposed to the public internet.
 
@@ -11,8 +11,8 @@ reachable from anywhere over Tailscale with nothing exposed to the public intern
 ![Glances Monitoring](docs/img/homelab-glances.jpg)
 ![Immich Photos](docs/img/homelab-immich.jpg)
 ![Moonlight Streaming](docs/img/homelab-moonlight.jpg)
-![FileBrowser](docs/img/filebrowserui.png)
-![FreeLLMAPI Gateway](docs/img/homelab-openwebui.jpg)
+![Files](docs/img/homelab-files.jpg)
+![web-orch](docs/img/homelab-weborch.jpg)
 
 ## What runs
 
@@ -22,12 +22,12 @@ reachable from anywhere over Tailscale with nothing exposed to the public intern
 | `dockge` | Dockge | Compose stack management UI |
 | `freellmapi` | FreeLLMAPI | Free-tier LLM router/gateway with context handoff |
 | `glances` | Glances | Host monitoring |
-| `homarr` | Homarr | Service dashboard with live status (replaced Homepage 2026-12-08) |
-| `immich` | Immich + Postgres + Redis + ML | Self-hosted photo library (replaces Google Photos) |
-| `files` | FileBrowser Quantum | File manager with indexed search across Drive, Home and Storage (replaced FileBrowser 2026-12-06) |
+| `homarr` | Homarr | Service dashboard with live status |
+| `immich` | Immich + Postgres + Redis + ML | Self-hosted photo library |
+| `files` | FileBrowser Quantum | File manager with indexed search across Drive, Home and Storage |
 | `llamaswap` | llama-swap + llama.cpp (CUDA) | Local LLMs on 127.0.0.1:8090: `local` (resident), `local-fast`, `local-deep` (see docs/MODEL-LAB.md) |
-| `llamacpp` | llama.cpp server (stopped, rollback) | Old single-model server for 8090; `stacks/llamaswap/rollback.sh` brings it back |
 | `moonlight-web` | Moonlight Web + Sunshine | Browser-based game/desktop streaming |
+| `web-orch` | web-orch (Rust) | LLM orchestrator: routes across local models, OpenCode Zen and FreeLLMAPI with failover, roles and a live agent graph |
 
 ## Design in one paragraph
 
