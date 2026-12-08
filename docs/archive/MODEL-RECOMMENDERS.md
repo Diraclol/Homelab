@@ -242,7 +242,7 @@ About 90 of the suggested IDs are community uploads:
 ## 5. Lab queue for the new files
 
 Use the same flags as the lab (`--jinja -fa on -ctk q8_0 -ctv q8_0 -np 1`) and the isolation rules in
-[TOOLCALL-TEST.md](TOOLCALL-TEST.md). Suggested order, from the most to the least likely to pass the tool-call test:
+[TOOLCALL-TEST.md](../TOOLCALL-TEST.md). Suggested order, from the most to the least likely to pass the tool-call test:
 
 1. **Mellum2.1-12B-A2.5B-Instruct-Q4_K_M.gguf**:
    - Flags: `-ngl 99 --n-cpu-moe 25 -c 16384`. If VRAM is short, use `--n-cpu-moe 26–28` or `--cpu-moe`.

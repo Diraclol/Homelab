@@ -81,7 +81,7 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 	}
 
 	# OpenCode server (web UI + Android app pairing). LAN/tailnet/loopback clients only.
-	# No access log here: pairing links carry one-time codes. Docs: ~/homelab/docs/OPENCODE-REMOTE.md
+	# No access log here: pairing links carry one-time codes. Docs: ~/homelab/docs/OPENCODE.md
 	@opencode {
 		host opencode.fx504.duckdns.org
 		remote_ip 127.0.0.0/8 ::1 192.168.4.0/22 100.64.0.0/10 fd7a:115c:a1e0::/48

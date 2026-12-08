@@ -1,6 +1,6 @@
 [Unit]
 Description=Sunshine health check (ports, HTTP API, start-up errors, stale flatpak runtime)
-Documentation=file:///var/home/jguy/homelab/docs/SUNSHINE-RELIABILITY.md
+Documentation=file:///var/home/jguy/homelab/docs/REMOTE-DESKTOP.md
 
 [Service]
 Type=oneshot

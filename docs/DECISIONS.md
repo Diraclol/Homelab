@@ -1,25 +1,55 @@
 # Decisions
 
-Short "why" entries. Each is a decision that could reasonably have gone another way.
+Short "why" entries for choices that could reasonably have gone another way.
 
-**Tailscale, not Headscale or NetBird.** Both replace the control server, not the client —
-same battery, same clients, plus a new service to maintain and a publicly-reachable server I
-don't have.
+## Network
 
-**Subnet route is `/32`, not `/22`.** Only this host is reachable over the tailnet, not the
-whole home network.
+**Tailscale, not Headscale or NetBird.** Both replace the control server, not the client: same clients, plus a new
+service to maintain and a publicly reachable server I don't have.
 
-**DNS-01 wildcard, not per-service HTTP-01.** One certificate, no inbound port 80, and no
-service is ever exposed to get a cert.
+**Subnet route is `/32`, not `/22`.** Only this host is reachable over the tailnet, not the whole home network.
 
-**Immutable OS.** Recovery is `rpm-ostree rollback`, not a reinstall. Worth the friction of
-layering packages.
+**DNS-01 wildcard, not per-service HTTP-01.** One certificate, no inbound port 80, and no service is ever exposed to
+get a cert. The A record stays on the private IP; DNS-01 proves control through a TXT record.
 
-**Custom Caddy build.** The pre-built image with the DNS plugin could not bind 443 as
-non-root; building with `xcaddy` fixed it in one afternoon and pinned the plugin version.
+**Loopback binding in compose, not firewall rules.** Per service, and a firewall zone reset cannot undo it.
 
-**No AI agent on the host.** Built one, measured it for 24 hours, removed it. It needed
-constant hand-holding and once reported success on work it never did. Measure before building.
+**No public exposure.** A tunnel is a separate decision per app, with its own auth design first.
 
-**Notion + NotebookLM for coursework, not self-hosted tools.** Schoolwork shouldn't live only
-on this box.
+## Host
+
+**Immutable OS.** Recovery is `rpm-ostree rollback`, not a reinstall. Worth the friction of layering packages.
+
+**Custom Caddy build.** The prebuilt image with the DNS plugin dropped to a non-root user and could not bind 443.
+Building with `xcaddy` fixed it and pins both the Caddy and plugin versions.
+
+**VA-API on the Intel iGPU for streaming, not NVENC.** The NVENC probe hangs on Pascal + driver 580 + Wayland, and
+it keeps the GTX free for LLMs.
+
+**Sunshine + Moonlight Web, not RustDesk or Apollo.** RustDesk's self-hosted web client needs Server Pro; Apollo's
+virtual display is Windows-only. KRdp is the fallback for desktop access.
+
+**FileBrowser Quantum for files.** The original FileBrowser was archived upstream; Quantum is maintained and adds
+indexed search across several sources.
+
+**Homarr for the dashboard.** Live container status and widgets configured in its UI.
+
+## Agents and LLMs
+
+**OpenCode, with an ask policy.** An earlier always-on agent (Hermes) needed constant hand-holding and once reported
+success for work it never did, so it was removed. OpenCode works on demand, asks on the phone before risky actions,
+and is denied the photo library outright. Measure before building.
+
+**Local models go through a probation before they get tools.** A model is trusted with unattended tool use only after
+it passes the OpenCode task test with no false claims ([TOOLCALL-TEST.md](TOOLCALL-TEST.md)).
+
+**No automatic provider failover in OpenCode; web-orch does it.** Tiers are explicit in OpenCode; web-orch routes and
+fails over between local, Zen and FreeLLMAPI.
+
+## Data
+
+**No photo backup.** Accepted risk, owner's decision. Agents never touch the Immich library.
+
+**Credentials live in the password manager.** `.env` files on the host are runtime copies; nothing is committed.
+
+**Notion and NotebookLM for coursework, not self-hosted tools.** Schoolwork shouldn't live only on this box.

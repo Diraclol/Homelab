@@ -3,7 +3,7 @@
 #
 # Keeps the Sunshine flatpak (user unit app-dev.lizardbyte.app.Sunshine.service) usable.
 # Installed copy: ~/.local/bin/sunshine-healthcheck   Source: ~/homelab/systemd/sunshine-healthcheck.sh
-# Background and evidence: ~/homelab/docs/SUNSHINE-RELIABILITY.md
+# Background and evidence: ~/homelab/docs/archive/SUNSHINE-FORENSICS-2026-12-06.md (runbook: docs/REMOTE-DESKTOP.md)
 #
 # What it checks, in order:
 #   1. unit inactive/failed            -> start it (only once the graphical session is up)
@@ -204,7 +204,7 @@ if ! ports_ok; then
     if (( STREAMING )); then
         log "WARNING: web/API port not bound but a stream is active - not restarting"; exit 0
     fi
-    # most common cause: start-up hung on the xdg portal (see SUNSHINE-RELIABILITY.md)
+    # most common cause: start-up hung on the xdg portal (see docs/archive/SUNSHINE-FORENSICS-2026-12-06.md)
     do_restart restart "ports 47989/47990 not bound ${age_s}s after start"; exit 0
 fi
 
