@@ -7,7 +7,7 @@ reachable from anywhere over Tailscale with nothing exposed to the public intern
 
 ## Dashboard
 
-![Homepage Dashboard](docs/img/homelab-dashboard.jpg)
+![Homarr Dashboard](docs/img/homelab-dashboard.jpg)
 ![Glances Monitoring](docs/img/homelab-glances.jpg)
 ![Immich Photos](docs/img/homelab-immich.jpg)
 ![Moonlight Streaming](docs/img/homelab-moonlight.jpg)
@@ -22,7 +22,7 @@ reachable from anywhere over Tailscale with nothing exposed to the public intern
 | `dockge` | Dockge | Compose stack management UI |
 | `freellmapi` | FreeLLMAPI | Free-tier LLM router/gateway with context handoff |
 | `glances` | Glances | Host monitoring |
-| `homepage` | Homepage | Service dashboard with live status |
+| `homarr` | Homarr | Service dashboard with live status (replaced Homepage 2026-12-08) |
 | `immich` | Immich + Postgres + Redis + ML | Self-hosted photo library (replaces Google Photos) |
 | `files` | FileBrowser Quantum | File manager with indexed search across Drive, Home and Storage (replaced FileBrowser 2026-12-06) |
 | `llamaswap` | llama-swap + llama.cpp (CUDA) | Local LLMs on 127.0.0.1:8090: `local` (resident), `local-fast`, `local-deep` (see docs/MODEL-LAB.md) |

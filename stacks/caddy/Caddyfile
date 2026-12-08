@@ -32,7 +32,7 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 
 	@home host home.fx504.duckdns.org
 	handle @home {
-		# 2026-12-08: Homarr (stacks/homarr). Rollback: 127.0.0.1:3001 = Homepage.
+		# 2026-12-08: Homarr (stacks/homarr). Homepage retired (archive: backups/cleanup-2026-12-06/homepage-stack-retired-2026-12-08.tgz).
 		reverse_proxy 127.0.0.1:7575
 	}
 
