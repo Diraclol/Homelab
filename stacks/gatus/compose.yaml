@@ -1,0 +1,27 @@
+name: gatus
+# Gatus uptime checks for the fx504 routes (config-as-code: ./config/config.yaml, mounted read-only).
+# Host networking so checks go through Caddy from the LAN IP (the opencode route only admits
+# LAN/tailnet/loopback clients) and can reach loopback-only health endpoints; the web UI listens
+# on 127.0.0.1:8087 only (web.address in the config). Caddy: status.fx504.duckdns.org.
+# Hardened: non-root, read-only rootfs, no capabilities, no Docker socket.
+services:
+  gatus:
+    image: twinproduction/gatus:v5.38.0
+    container_name: gatus
+    restart: unless-stopped
+    network_mode: host
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      GATUS_CONFIG_PATH: /config/config.yaml
+      GATUS_LOG_LEVEL: WARN
+    volumes:
+      - ./config:/config:ro
+      - ./data:/data
+    mem_limit: 96m
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }

@@ -7,16 +7,21 @@ services:
     env_file: .env
     environment:
       PUID: "1000"
-      PGID: "958"    # host docker group: needed for the read-only socket bind
+      PGID: "958"    # appdata is owned 1000:958 (was the docker group for the old socket bind)
       LOG_LEVEL: info
+      # Docker via the read-only proxy (stacks/socket-proxy), not the raw socket. "inventory" only:
+      # Homarr offers no logs/start/stop/remove, and the proxy refuses them anyway.
+      DOCKER_ENDPOINTS: '[{"id":"fx504","name":"fx504 (read-only)","kind":"docker","transport":{"type":"tcp","host":"socket-proxy-homarr","port":2375,"allowInsecure":true},"capabilities":["inventory"]}]'
     ports:
       - 127.0.0.1:7575:7575
     volumes:
       - ./appdata:/appdata
-      - /var/run/docker.sock:/var/run/docker.sock:ro   # Docker integration (read-only bind; Homepage keeps its own)
-    group_add:
-      - "958"                                          # host docker group, socket is root:docker 660
+    networks: [default, sockproxy-homarr]
     mem_limit: 1g
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
+
+networks:
+  sockproxy-homarr:
+    external: true     # created by stacks/socket-proxy (internal, no egress)

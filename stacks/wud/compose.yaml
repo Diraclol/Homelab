@@ -1,0 +1,41 @@
+name: wud
+# What's Up Docker: shows which containers have newer images. Watch only: no triggers are
+# configured, so it never pulls or updates anything. Docker access is the read-only
+# socket-proxy-wud (stacks/socket-proxy; GET only, no container inspect/logs/exec).
+# Not published on the host: Homarr reaches it as http://wud:3000 on homarr_default.
+services:
+  wud:
+    image: getwud/wud:9.10.1
+    container_name: wud
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    env_file: .env      # WUD_AUTH_ADMIN_USER/PASSWORD (generated, mode 600; WUD 9 requires auth)
+    environment:
+      WUD_LOG_LEVEL: info
+      WUD_WATCHER_LOCAL_HOST: socket-proxy-wud
+      WUD_WATCHER_LOCAL_PORT: "2375"
+      WUD_WATCHER_LOCAL_CRON: "17 */6 * * *"   # every 6 h (anonymous registry limits)
+      WUD_WATCHER_LOCAL_WATCHBYDEFAULT: "true"
+      # Not useful to report: Immich pins its DB/redis images; the lab container and the
+      # keeper share llama-swap's image (llamaswap itself is still watched).
+      WUD_WATCHER_LOCAL_EXCLUDE: "^(immich_postgres|immich_redis|llamalab|llamaswap-keeper)$"
+      WUD_SERVER_FEATURE_DELETE: "false"
+      WUD_PROMETHEUS_ENABLED: "false"
+    volumes:
+      - ./store:/store
+    networks: [sockproxy-wud, homarr_default]
+    mem_limit: 256m
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }
+
+networks:
+  sockproxy-wud:
+    external: true      # internal network from stacks/socket-proxy
+  homarr_default:
+    external: true      # egress for registry lookups + Homarr access

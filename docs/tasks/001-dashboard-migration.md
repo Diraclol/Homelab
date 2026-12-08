@@ -199,3 +199,48 @@ docs updated, and every step's verification output recorded in this file under "
 - Screenshots (signed in, Firefox): Outbox/dashboard-migration/homarr-layout-user-view-1280x620@1.5x.png,
   homarr-layout-user-full-1280@1.5x.png, homarr-layout-1920x1080.png, homarr-layout-1920-full.png,
   homarr-layout-1440x900.png, homarr-layout-phone-390x844.png, homarr-layout-phone-390-full.png.
+
+### 2026-12-08 — Integrations round (socket proxy, Gatus, What's Up Docker)
+
+- **Read-only Docker socket proxy** (`stacks/socket-proxy`, `wollomatic/socket-proxy:1.14.0`, two instances, 32 MB
+  cap each, non-root + docker group, read-only rootfs, no capabilities). Each client has its own proxy on its own
+  `internal: true` network (`sockproxy-homarr`, `sockproxy-wud`; no host port, no egress) and `-allowfrom=<container>`.
+  Allowed: `HEAD /_ping`, `GET /_ping|version|info|events`, `GET /containers/json`, `GET /images/json`, plus
+  `/containers/<id>/stats` (Homarr) or `/images/<name>/json` (WUD). Everything else is refused: all POST/PUT/DELETE
+  → 405 (start, stop, restart, create, exec, pull), and GET container inspect, logs, archive, export, image save → 403.
+  - Homarr: raw socket mount and `group_add` removed; `DOCKER_ENDPOINTS` points at `socket-proxy-homarr:2375` with
+    `capabilities: ["inventory"]`, so Homarr itself also refuses lifecycle/logs (`docker.stopAll` → "Endpoint does
+    not permit lifecycle actions"). This closes the gap where an admin session or the Assistant could start/stop
+    containers. Verified: 19 containers listed with CPU/memory; a probe container on the proxy network that is not
+    `homarr` gets 403; nothing listens on host :2375. Compose backup: backups/update-2026-12/homarr-compose-before-socket-proxy.yaml.
+  - Startup order: the socket-proxy stack must be up before `docker compose up` in homarr/wud (external networks).
+- **Containers widget** (section "Containers & uptime"): name/state/CPU/memory, sorted by memory, actions and host
+  columns hidden, no lifecycle capability anyway. Homarr's Docker API is admin-only, so guests see an error card there.
+- **Gatus** (`stacks/gatus`, `twinproduction/gatus:v5.38.0`, 96 MB cap, ~17 MB used, uid 1000, read-only rootfs, no
+  caps). Config-as-code in `config/config.yaml`: 11 routes through Caddy every 60 s without following redirects
+  (`[STATUS] == 200`, response < 5 s, home also checks the wildcard cert has > 10 days), plus llama-swap `/health`
+  (body `OK`) and web-orch `/healthz`. Host networking so the checks come from the LAN IP (the `opencode.` route
+  only admits LAN/tailnet/loopback) and reach loopback-only health ports; the UI binds `127.0.0.1:8087`.
+  Caddy route `status.fx504.duckdns.org` added in place (backup: backups/update-2026-12/Caddyfile-before-status-route).
+  Homarr integration "Gatus" (`https://status.fx504.duckdns.org`, no secret) → **Uptime** stats widget (Up / Down /
+  Checks) and a **Status** app tile (dashboard-icons `gatus.svg`). Stream (Sunshine) shows down: it was already 502
+  (Sunshine restart loop, ports 47989/47990 not bound), not caused by this change.
+- **What's Up Docker** (`stacks/wud`, `getwud/wud:9.10.1`, 256 MB cap, ~86 MB used, uid 1000, read-only rootfs).
+  Watch only: no triggers, `WUD_SERVER_FEATURE_DELETE=false`, Prometheus off, cron every 6 h. Docker via
+  `socket-proxy-wud` (container inspect stays blocked: it would hand WUD every container's env; WUD logs a blocked
+  inspect per container at start-up and still finds updates). WUD 9 requires auth: generated admin in `stacks/wud/.env`
+  (600, not in git); a separate `ro` user `homarr` with a read-scope API token is stored encrypted in Homarr
+  (token cannot POST: 403). Not published; Homarr reaches `http://wud:3000` on `homarr_default`. Excluded:
+  immich_postgres/immich_redis (Immich pins them), llamalab, llamaswap-keeper. First run: updates for freellmapi
+  (v0.16.70), glances (5.0, we stay on 4.x), llamaswap (`unified-cuda` digest), moonlight-web (v3.0.2).
+  **Image updates** widget in the Status sidebar (ring + list).
+- **CPU trend** metric graph (Glances integration, CPU temp + CPU %, last 1 h, icon labels). Glances exposes only CPU,
+  memory, network, CPU temp and uptime as stats metrics, so there is no GPU-temperature graph. Homarr records samples
+  only while a board with the widget is open (no background collector), so the line has gaps when nobody is looking.
+- Layout: Status sidebar 3×13 (Health 4, Releases 4, Image updates 5); new main section "Containers & uptime" 9×4
+  (Containers 5×4, Uptime 3×2, Status tile 1×2, CPU trend 4×2). Phone: Image updates after Releases; the new
+  section last (Uptime + tile, CPU trend, Containers). Board backup: backups/update-2026-12/homarr-board-before-integrations.json.
+- Not done / options: ntfy (Notifications widget + Gatus alerts; easy, no credentials, left for later). Glances
+  listens on `0.0.0.0:61208` and the Homarr Glances integration uses the LAN IP (pre-existing, outside this task).
+- Needs credentials (unchanged): Immich read-only key (Server Stats), iCal URL (Calendar), GitHub token (Releases
+  rate limit), web-orch v1-only key (Assistant), a non-admin Homarr user.

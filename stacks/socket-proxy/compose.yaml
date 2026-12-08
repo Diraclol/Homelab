@@ -1,0 +1,71 @@
+name: socket-proxy
+# Read-only Docker API proxies (wollomatic/socket-proxy). Each client gets its own proxy and
+# its own internal network, and may only connect from its container name (-allowfrom).
+# Only GET/HEAD on the paths below are forwarded; every POST/PUT/DELETE (start, stop, exec,
+# create, remove ...) is refused with 405. Nothing is published on the host.
+# Path regexes allow an optional API version prefix (/v1.47/...). Container inspect
+# (/containers/<id>/json) is NOT allowed for Homarr (it shows env vars); logs, archive,
+# export and exec are never allowed.
+
+x-proxy: &proxy
+  image: wollomatic/socket-proxy:1.14.0
+  restart: unless-stopped
+  user: "65534:958"            # nobody + host docker group (socket is root:docker 660)
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  mem_limit: 32m
+  pids_limit: 64
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock:ro
+  healthcheck:
+    test: ["CMD", "./healthcheck"]
+    interval: 30s
+    timeout: 5s
+    retries: 2
+  logging:
+    driver: json-file
+    options: { max-size: "5m", max-file: "2" }
+
+services:
+  socket-proxy-homarr:
+    <<: *proxy
+    container_name: socket-proxy-homarr
+    command:
+      - '-loglevel=info'
+      - '-listenip=0.0.0.0'
+      - '-allowfrom=homarr'
+      - '-allowhealthcheck'
+      - '-watchdoginterval=600'
+      - '-stoponwatchdog'
+      - '-allowHEAD=(/v[0-9.]+)?/_ping'
+      - '-allowGET=(/v[0-9.]+)?/(_ping|version|info|events)'
+      - '-allowGET=(/v[0-9.]+)?/(containers|images)/json'
+      - '-allowGET=(/v[0-9.]+)?/containers/[a-zA-Z0-9_.-]+/stats'
+    networks: [sockproxy-homarr]
+
+  socket-proxy-wud:
+    <<: *proxy
+    container_name: socket-proxy-wud
+    command:
+      - '-loglevel=info'
+      - '-listenip=0.0.0.0'
+      - '-allowfrom=wud'
+      - '-allowhealthcheck'
+      - '-watchdoginterval=600'
+      - '-stoponwatchdog'
+      - '-allowHEAD=(/v[0-9.]+)?/_ping'
+      - '-allowGET=(/v[0-9.]+)?/(_ping|version|info|events)'
+      - '-allowGET=(/v[0-9.]+)?/(containers|images)/json'
+      - '-allowGET=(/v[0-9.]+)?/images/[a-zA-Z0-9_.:@/-]+/json'
+    networks: [sockproxy-wud]
+
+networks:
+  sockproxy-homarr:
+    name: sockproxy-homarr
+    driver: bridge
+    internal: true
+  sockproxy-wud:
+    name: sockproxy-wud
+    driver: bridge
+    internal: true

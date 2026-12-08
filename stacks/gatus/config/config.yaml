@@ -1,0 +1,113 @@
+# Gatus config for fx504 (repo copy: ~/homelab/stacks/gatus/config/config.yaml).
+# Routes are checked through Caddy (https://<name>.fx504.duckdns.org, DNS -> 192.168.4.38) without
+# following redirects, so a route that falls through to the catch-all redirect counts as down.
+# No alerting configured (ntfy is an option). Never add llama-swap /props, /slots, /metrics or
+# /upstream here: those load models. /health is safe.
+web:
+  address: 127.0.0.1
+  port: 8087
+storage:
+  type: sqlite
+  path: /data/data.db
+ui:
+  title: fx504 status
+  header: fx504 status
+  description: Uptime checks for the fx504 homelab routes
+  dark-mode: true
+  default-sort-by: group
+
+x-route: &route
+  group: Routes
+  interval: 60s
+  client:
+    timeout: 10s
+    ignore-redirect: true
+
+endpoints:
+  - name: Home (Homarr)
+    <<: *route
+    url: https://home.fx504.duckdns.org/
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 5000"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+  - name: Photos (Immich)
+    <<: *route
+    url: https://photos.fx504.duckdns.org/
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 5000"
+  - name: web-orch
+    <<: *route
+    url: https://web.fx504.duckdns.org/
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 5000"
+  - name: Files
+    <<: *route
+    url: https://files.fx504.duckdns.org/
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 5000"
+  - name: OpenCode
+    <<: *route
+    url: https://opencode.fx504.duckdns.org/
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 5000"
+  - name: TV (Moonlight Web)
+    <<: *route
+    url: https://tv.fx504.duckdns.org/
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 5000"
+  - name: Stream (Sunshine)
+    <<: *route
+    url: https://stream.fx504.duckdns.org/
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 5000"
+  - name: Dockge
+    <<: *route
+    url: https://dockge.fx504.duckdns.org/
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 5000"
+  - name: Glances
+    <<: *route
+    url: https://glances.fx504.duckdns.org/
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 5000"
+  - name: LLM (FreeLLMAPI)
+    <<: *route
+    url: https://llm.fx504.duckdns.org/
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 5000"
+  - name: Status (Gatus)
+    <<: *route
+    url: https://status.fx504.duckdns.org/
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 5000"
+
+  - name: llama-swap /health
+    group: Health
+    url: http://127.0.0.1:8090/health
+    interval: 60s
+    client:
+      timeout: 5s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY] == OK"
+
+  - name: web-orch /healthz
+    group: Health
+    url: http://127.0.0.1:8095/healthz
+    interval: 60s
+    client:
+      timeout: 5s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].status == ok"

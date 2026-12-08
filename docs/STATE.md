@@ -15,7 +15,7 @@ After changing a live stack, mirror it into `stacks/` and add one line to the ch
 
 ## Services
 
-14 containers in 10 Compose stacks, plus OpenCode as a user service.
+18 containers in 13 Compose stacks, plus OpenCode as a user service.
 
 | Stack | Image | URL |
 |---|---|---|
@@ -29,6 +29,9 @@ After changing a live stack, mirror it into `stacks/` and add one line to the ch
 | dockge | `louislam/dockge:1` | `dockge.` |
 | glances | `glances:ubuntu-4.5.10-full` | `glances.` |
 | moonlight-web | `moonlight-web-stream:v2.10.0` | `tv.` |
+| gatus | `twinproduction/gatus:v5.38.0` (host net, 96 MB cap) | `status.` (`127.0.0.1:8087`) |
+| wud | `getwud/wud:9.10.1` (watch only, 256 MB cap) | no route (Homarr reaches `wud:3000`) |
+| socket-proxy | `wollomatic/socket-proxy:1.14.0` ×2 (GET-only, 32 MB cap each) | internal networks only |
 
 Outside Docker: Sunshine (flatpak, `stream.`), Cockpit (`cockpit.`), KRdp (Tailscale only), OpenCode server
 (`opencode.`, [OPENCODE.md](OPENCODE.md)). `stacks/llamacpp` is stopped and kept as the rollback for llamaswap.
@@ -67,3 +70,4 @@ One line per change, oldest first. Details live in the linked docs or the git hi
 | 2026-12-08 | Homarr v2.16.0 is the dashboard at `home.` |
 | 2026-12-08 | web-orch: draggable agent graph, then the local dispatcher in suggest mode ([LLAMA-SWAP-WEB-ORCH.md](LLAMA-SWAP-WEB-ORCH.md)); earlier images kept as `web-orch:pre-*` for rollback |
 | 2026-12-08 | Docs shortened; dated write-ups moved to `docs/archive/` |
+| 2026-12-08 | Homarr reads Docker through a GET-only socket proxy (raw socket removed); Gatus uptime checks (`status.`), What's Up Docker (watch only), Containers, Uptime, CPU trend and Image updates widgets |

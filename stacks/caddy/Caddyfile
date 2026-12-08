@@ -91,6 +91,12 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 		reverse_proxy 127.0.0.1:8095
 	}
 
+	@status host status.fx504.duckdns.org
+	handle @status {
+		# Gatus uptime page (stacks/gatus), read-only
+		reverse_proxy 127.0.0.1:8087
+	}
+
 	handle {
 		redir https://home.fx504.duckdns.org{uri}
 	}
