@@ -1,7 +1,7 @@
 # Task 002 — Rebuild and improve the Notion Coursework Tracker (second job for web-orch + OpenCode)
 
 **Owner:** OpenCode (build agent), routed through web-orch (`web/auto`); `/sidequest` for parallel analysis.
-**Status:** BLOCKED — same gate as Task 001 (best local model passes ALL probation tests + web-orch built and deployed); runs after Task 001.
+**Status:** READY — starts when the local-deep web-orch probation is recorded (2026-12-08). Task 001 is done.
 **Goal:** read the Notion "Coursework Tracker", duplicate it, and see whether it can be made better — without ever touching the original.
 
 ## Source (read-only)
@@ -9,7 +9,7 @@
 - Properties: Name (title), Class (select: CEG 3136, CEG 3155, ELG 3125, GNG 2101, MAT 2384), Grading Category (select: Exam, Quiz, Lab,
   Assignment, Project, Participation, Deliverable, Final Project), Workflow Status (status: Intake, Doing, Not Finished, Done),
   Due Date (date), Window (formula), WeekLabel (formula), Notes (rich text). 2 rows have no Class.
-- Access: `$NOTION_TOKEN` from `~/.config/secrets/notion.env` (never print it). Tool: `npx -y easy-notion` or the REST API.
+- Access: `$NOTION_TOKEN` from `~/.config/secrets/notion.env` (never print it; rotated 2026-12-08). Tool: `npx -y easy-notion` or the REST API.
 
 ## Hard rules
 - NEVER update, archive or delete the original database or any of its rows. All writes go to the new copy.
@@ -22,8 +22,8 @@
 2. Data-quality report: rows missing Class/Due Date, duplicates, past-due items not Done, status oddities, naming inconsistencies.
 
 ## Phase 1 — Duplicate
-1. The API can only create a database under a page the integration can access. If no suitable page is shared with the integration,
-   STOP and ask the user to create/share one (e.g. "Coursework v2").
+1. Parent page: **Course Work V2** (`430278c6-a7c6-8020-aace-fce176223e66`, workspace level), shared with the "LLM"
+   integration on 2026-12-08. Create the copy there and nowhere else.
 2. Create "Coursework Tracker (copy)" with the same schema (formulas included), copy all rows, then prove equality (counts + per-row diff).
 
 ## Phase 2 — Propose improvements (then STOP for the user's choice)
