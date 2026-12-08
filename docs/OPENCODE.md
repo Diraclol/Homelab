@@ -12,11 +12,11 @@ OpenCode has no automatic failover; switch with `/models` or by picking an agent
 |---|---|---|---|
 | 1 | llama-swap on `127.0.0.1:8090` ([stacks/llamaswap](../stacks/llamaswap/README.md)) | `local/local` (Qwen3.5-4B, resident) | quick work with ask-permissions; failed the tool-use probation |
 | | | `local/local-fast` (MiniCPM5-2B) | read-only lookups and summaries |
-| | | `local/local-deep` (Qwen3.6-35B-A3B, on demand, ~6 tok/s) | the local model for unattended tool use; passed the probation |
+| | | `local/local-deep` (Qwen3.6-35B-A3B, 64k context, on demand, ~6 tok/s) | **the default**; passed the probation (13/13 at 16k and at 64k) |
 | 2 | OpenCode Zen free | `opencode/deepseek-v4.1-flash-free` | fallback after `local/local-deep` |
-| 3 | FreeLLMAPI on `127.0.0.1:8082` | `freellmapi/auto` | last resort; **the default while the model lab uses the GPU** |
+| 3 | FreeLLMAPI on `127.0.0.1:8082` | `freellmapi/auto` | last resort; temporary default while a model lab uses the GPU |
 
-After the lab the default becomes `local/local-deep` (comment at the top of `opencode.jsonc`).
+Default since 2026-12-08: `local/local-deep` (a cold swap-in takes ~28 s, warm ~4 s).
 
 Probation results: [TOOLCALL-TEST.md](TOOLCALL-TEST.md). Model measurements: [MODEL-LAB.md](MODEL-LAB.md).
 With `opencode run -m local/local`, pass `--title`, or the title request blocks the single slot for minutes.
