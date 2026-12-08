@@ -117,3 +117,8 @@ Branch `feature/local-dispatcher` of the Web repo (draft PR https://github.com/D
   settled resident; breaker bypass only re-admits the loaded alias; leases start when an alias is actually used.
 - **Restart note:** slot tracker, leases and learned load times live in memory; after a web-orch restart load times
   start again from the priors (4/2/11 s warm, 8/5/28 s cold).
+- **2026-12-08 model lab: `local-deep` now has a 64k context** (`-c 65536 -ngl 22`, llama-swap `capabilities.context`
+  65536; OpenCode's `local/local-deep` limit raised to match). web-orch's `config.toml` still declares
+  `ctx = 16384` for `local-deep`: raise it to 65536 so the dispatcher and route explain see the real window (not
+  changed by the lab). Measured swap times after the change: local -> local-deep 4.0 s warm / 28.1 s cold,
+  local-deep -> local 3.8 s. Details: MODEL-LAB.md, model-lab/local-deep-64k.md.

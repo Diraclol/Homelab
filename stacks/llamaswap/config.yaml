@@ -5,8 +5,10 @@
 #               Qwen3.5-4B Q4_K_M, 15/33 layers on the GTX 1050. ~2.3 GB RAM, ~1.85 GB VRAM, ~8 s load.
 #   local-fast  quick read-only lookups, summaries, short answers. MiniCPM5-2B Q4_K_M, all layers on the GPU.
 #               ~3x faster generation but made false claims on hard tasks: never unattended edits.
-#   local-deep  longer sessions, loaded on demand. Qwen3.6-35B-A3B UD-IQ3_XXS, 32/40 layers on the GPU with
-#               every MoE expert on the CPU (--cpu-moe). ~12.5 GiB RAM, ~1.85 GB VRAM, ~30 s load.
+#   local-deep  longer sessions, loaded on demand. Qwen3.6-35B-A3B UD-IQ3_XXS, 64k context (since 2026-12-08;
+#               OpenCode's ~7-10k-token prompt plus file reads overflowed 16k), 22/40 layers on the GPU with
+#               every MoE expert on the CPU (--cpu-moe). ~13 GiB RAM, ~1.85-1.88 GB VRAM, ~30 s cold load.
+#               64k costs ~10 % generation vs the old 16k/-ngl 32 (fewer layers fit next to the bigger KV cache).
 #
 # Only one model fits the 2 GB GTX, so the three are one swap group (llama-swap's default: one model at a
 # time). Asking for another slot unloads the current one first. local-fast and local-deep unload after
@@ -16,7 +18,7 @@
 # for every listed model, and on llama-swap that request LOADS the model, so listing them would make every
 # web-orch discovery swap models. Clients that want them name them explicitly (OpenCode provider entries).
 #
-# Every server: 16k context, flash attention, q8_0 KV cache, 4 threads (= the 4 physical cores; 8 is slower),
+# Every server: 16k context (local-deep: 64k), flash attention, q8_0 KV cache, 4 threads (= the 4 physical cores; 8 is slower),
 # one slot, Jinja chat templates, --fit off (use exactly the -ngl given), host prompt cache capped at 2 GB
 # (RAM is shared with Immich ML; OpenCode's ~5-10k-token system prompt makes the cache worth keeping).
 # No iGPU: the container gets the NVIDIA GPU only (no /dev/dri, no Vulkan) - the iGPU is reserved for
@@ -69,17 +71,20 @@ models:
       context: 16384
 
   "local-deep":
-    name: "Qwen3.6-35B-A3B UD-IQ3_XXS (deep, on demand)"
-    description: "Longer sessions; loads in ~30 s, unloads after 10 min idle"
+    name: "Qwen3.6-35B-A3B UD-IQ3_XXS (deep, on demand, 64k)"
+    description: "Longer sessions, 64k context; loads in ~30 s, unloads after 10 min idle"
     unlisted: true
     ttl: 600
+    # Same flags as ${server} but -c 65536. KV cache (10 attention layers, q8_0) is 680 MiB at 64k, so only 22
+    # layers fit on the GPU (VRAM 1848 MiB after load, 1885 peak). Lab: ~/homelab/docs/MODEL-LAB.md (2026-12-08).
     cmd: |
-      ${server}
+      llama-server --host 127.0.0.1 --port ${PORT} --alias ${MODEL_ID}
+      -c 65536 -np 1 -fa on -ctk q8_0 -ctv q8_0 --jinja -t 4 --fit off --cache-ram 2048
       -m /models/Qwen3.6-35B-A3B-UD-IQ3_XXS.gguf
-      -ngl 32 --cpu-moe
+      -ngl 22 --cpu-moe
     capabilities:
       tools: true
-      context: 16384
+      context: 65536
 
 hooks:
   on_startup:

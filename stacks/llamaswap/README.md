@@ -8,9 +8,9 @@ Replaces `stacks/llamacpp` (single llama-server), which is kept unchanged for ro
 |---|---|---|---|---|
 | `local` | Qwen3.5-4B Q4_K_M | `-ngl 15` (15/33 layers on GPU) | all-rounder, default, preloaded at start | never |
 | `local-fast` | MiniCPM5-2B Q4_K_M | `-ngl 99` | quick read-only lookups, summaries | 5 min |
-| `local-deep` | Qwen3.6-35B-A3B UD-IQ3_XXS | `-ngl 32 --cpu-moe` | longer sessions, on demand | 10 min |
+| `local-deep` | Qwen3.6-35B-A3B UD-IQ3_XXS | `-c 65536 -ngl 22 --cpu-moe` (64k context since 2026-12-08) | longer sessions, on demand | 10 min |
 
-All: `-c 16384 -np 1 -fa on -ctk q8_0 -ctv q8_0 --jinja -t 4 --fit off --cache-ram 2048`.
+All: `-c 16384 -np 1 -fa on -ctk q8_0 -ctv q8_0 --jinja -t 4 --fit off --cache-ram 2048` (`local-deep`: `-c 65536`).
 After `local-fast` / `local-deep` unload on their idle ttl, the `keeper` service loads `local` again (two empty
 `/running` polls, 15 s apart, then `GET /upstream/local/health`).
 
@@ -31,7 +31,7 @@ llama-swap on 8090"), raw data in `stacks/llamacpp/lab/stage2-swap/`; web-orch q
   `/props` without `?model=` returns 404; `/slots` and `/models/sse` return 404.
 - Swapping waits for in-flight requests on the old model to finish; requests for the new model queue during the
   load (no 503).
-- A request for `local` while `local-deep` is loaded swaps the deep model out (~30 s to load it again).
+- A request for `local` while `local-deep` is loaded swaps the deep model out (4 s to load it again warm, 28 s cold).
 - Wired in 2026-12-08: OpenCode provider `local` lists `local/local`, `local/local-fast`, `local/local-deep`
   (default model stays on the cloud: only `local-deep` passed the OpenCode probation). web-orch reaches `local`
   through its `llamacpp` provider and the other two through a provider `swap` (kind `openai`, hidden models, used
@@ -73,5 +73,5 @@ Test instance on a spare port (needs the GTX free, e.g. production paused):
 - The bundled llama-server is CUDA 12.9 with native sm_61 kernels, so there is no PTX JIT on start and no
   cuda-cache volume (the old image needed ~90 s of JIT on its first start).
 - Runs as uid 1000, all capabilities dropped, models mounted read-only, `/tmp` a 64 MB tmpfs.
-- RAM: `local` ~2.3 GB, `local-fast` ~0.6 GB, `local-deep` ~12.5 GiB (+ up to 2 GB prompt cache each). Only one
+- RAM: `local` ~2.3 GB, `local-fast` ~0.6 GB, `local-deep` ~13 GiB at 64k (+ up to 2 GB prompt cache each). Only one
   is loaded at a time, so the LLM budget stays under 16 GB.

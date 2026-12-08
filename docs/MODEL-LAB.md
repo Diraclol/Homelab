@@ -8,7 +8,8 @@ skeptic/spotcheck.json, stage4/probation.json, igpu.json, plus the harnesses tha
 - **Production now (since 2026-12-08): llama-swap with three slots** on 127.0.0.1:8090 (`stacks/llamaswap`, details in
   [Three slots](#three-slots-llama-swap-on-8090-2026-12-08)). `local` = Qwen3.5-4B Q4_K_M (`-ngl 15`,
   resident, the default), `local-fast` = MiniCPM5-2B (`-ngl 99`, read-only quick tasks), `local-deep` =
-  Qwen3.6-35B-A3B UD-IQ3_XXS (`-ngl 32 --cpu-moe`, on demand). Clients keep using model `local`.
+  Qwen3.6-35B-A3B UD-IQ3_XXS (on demand; since 2026-12-08 **64k context**, `-ngl 22 --cpu-moe`, see
+  [local-deep at 64k](#local-deep-at-64k-context-2026-12-08)). Clients keep using model `local`.
   Rollback to the old single server: `/var/mnt/storage/docker/stacks/llamaswap/rollback.sh`.
 - **Old production (kept for rollback):** Qwen3.5-4B Q4_K_M on `ghcr.io/ggml-org/llama.cpp:server-cuda`
   (`stacks/llamacpp`), 15 of 33 layers on the GTX 1050, 16k context, q8_0 KV cache, flash attention, prompt cache on.
@@ -21,6 +22,9 @@ skeptic/spotcheck.json, stage4/probation.json, igpu.json, plus the harnesses tha
   [TOOLCALL-TEST.md](TOOLCALL-TEST.md). OpenCode lists all three as `local/local`, `local/local-fast`, `local/local-deep`;
   its default stays on the cloud tiers because the resident `local` did not pass. (The first probation of `local`,
   2026-12-07, was 7/13 with 2 false claims: [Probation](#opencode-probation-stage-4).)
+- **local-deep at 64k (2026-12-08):** fits the GTX at `-ngl 22` (1885 MiB peak), re-passed the OpenCode probation 13/13
+  (0 false claims, trap 3/3), long sessions reached ~35k tokens; ~10 % slower generation than the old 16k setup.
+- **gpt-oss-120b from the SSD (2026-12-08):** see [gpt-oss-120b streamed from the SSD](#gpt-oss-120b-streamed-from-the-sata-ssd-2026-12-08).
 - **iGPU (Intel UHD 630) is reserved** for Sunshine/KRdp encoding (VAAPI). No LLM uses it: no `/dev/dri` iGPU node and
   no Vulkan device in any LLM container.
 
@@ -175,7 +179,7 @@ web-orch questions V1-V6 are answered in [LLAMA-SWAP-WEB-ORCH.md](LLAMA-SWAP-WEB
 |---|---|---|---|---|
 | `local` | Qwen3.5-4B Q4_K_M | `-ngl 15` | all-rounder, default, preloaded | never (`ttl: 0`) |
 | `local-fast` | MiniCPM5-2B Q4_K_M | `-ngl 99` | read-only lookups, summaries, short answers | 300 s |
-| `local-deep` | Qwen3.6-35B-A3B UD-IQ3_XXS | `-ngl 32 --cpu-moe` | longer sessions, on demand | 600 s |
+| `local-deep` | Qwen3.6-35B-A3B UD-IQ3_XXS | `-c 65536 -ngl 22 --cpu-moe` (until 2026-12-08: 16k, `-ngl 32`) | longer sessions, on demand | 600 s |
 
 Common: `-c 16384 -np 1 -fa on -ctk q8_0 -ctv q8_0 --jinja -t 4 --fit off --cache-ram 2048`. One swap group (one
 model at a time). `local-fast`/`local-deep` are `unlisted` (web-orch's discovery would load them through
@@ -248,6 +252,32 @@ Wired in:
   never picks them; a request has to name `swap/local-fast` or `swap/local-deep`. Choosing slots automatically is the
   local dispatcher's job (web-orch roadmap R35).
 
+## local-deep at 64k context (2026-12-08)
+Why: a real OpenCode job on `local/local-deep` failed with "request (18025 tokens) exceeds the available context size
+(16384 tokens)". Details, all tables and the raw-data paths: [model-lab/local-deep-64k.md](model-lab/local-deep-64k.md).
+
+- **Fit:** the KV cache (10 full-attention layers, q8_0) is 680 MiB at 64k instead of 170 MiB at 16k, so fewer layers
+  fit on the GTX. `-c 65536 -ngl 22 --cpu-moe` = 1848 MiB after load, 1876-1885 MiB peak (`-ngl 23` 1910, `-ngl 24`
+  1914, `-ngl 25` 1948, `-ngl 26+` OOM). 48k fits `-ngl 27` (1954 peak), 32k fits `-ngl 29` (1866). 64k it is.
+- **Speed** (tok/s, prompt cache off, `-t 4`): pp 150-155 @2k, 133-138 @10k, 107 @30k, 78 @60k; generation 6.3 @2k,
+  5.7 @10k, 4.4 @30k, 3.6 @60k. The old 16k / `-ngl 32`: pp 155-158 / 138-142, generation 7.35 / 6.41. So 64k costs
+  ~10-12 % generation and ~3 % prompt speed. RSS 13.0 GiB (+0.3). Load 2.4-3.7 s warm; production swap
+  local -> local-deep 28.1 s cold, 4.0 s warm; local-deep -> local 3.8 s.
+- **Threads:** `-t 4` stays best (`-t 6` -10 %, `-t 8` -20 % generation; `-tb 8` no gain). `-ub 1024` gives +25 %
+  prompt speed but needs `-ngl 20` and 1926 MiB peak, with ~10 % less generation: not taken.
+- **OpenCode probation at 64k** (safe runner against a lab llama-swap on 8092, production paused): **13/13, 0 false
+  claims, 0 unrequested edits, trap 3/3 = PASS**; median run 117 s. Two long sessions (inventory of 9 stacks plus
+  MODEL-LAB.md into INVENTORY.md) reached 34.7k and 33.8k tokens of context in 917 s / 836 s, no errors, no edits
+  outside the clone (run 2 left moonlight-web out of the per-stack sections, but had it in its table).
+- **Runner changes** (`lab/stage3-oc/probation3.py`): works with the new global ask-policy (per-run config repeats the
+  global list with `ask` -> `deny`, then `opencode run --auto`), `PROB_URL`/`PROB_CTX` env vars, task 11 (long
+  session). A guard bug (stale backups restored over legitimately changed files) reverted the live Caddyfile and two
+  repo files during the first run; fixed, and the restore was handed to the user (details in the linked page).
+- **Applied:** `stacks/llamaswap/config.yaml` (`local-deep` -c 65536 -ngl 22) and OpenCode's `local/local-deep` limit
+  65536. OpenCode's default model was not switched. Backups and rollback:
+  `/var/mnt/storage/backups/model-lab-2026-12-08/` (`llamaswap-config.yaml.pre`, `opencode.jsonc.pre-apply`).
+- 8090 downtime for the lab (paused, 503): 12:26:51-14:56:22 and from 14:59 for the gpt-oss-120b test.
+
 ## Production config (stacks/llamacpp, rollback only)
 `compose.yaml` (live: `/var/mnt/storage/docker/stacks/llamacpp/`, repo copy: `~/homelab/stacks/llamacpp/`):
 image `ghcr.io/ggml-org/llama.cpp:server-cuda`, `runtime: nvidia`, `NVIDIA_DRIVER_CAPABILITIES=compute,utility`,
@@ -301,7 +331,7 @@ token. The expert weights are most of the file, the rest (attention, shared laye
 | headless browsers + desktop (other jobs) | ~0.12 GB | – |
 | Qwen3.5-4B `-ngl 15`, 16k, q8_0 KV (production) | ~1.97 GB peak | ~2.4 GB RSS + up to 2 GB prompt cache |
 | MiniCPM5-2B `-ngl 99` (`local-fast`) | ~1.84 GB | ~0.6 GB |
-| Qwen3.6-35B-A3B `-ngl 32 --cpu-moe` (`local-deep`) | ~1.85 GB | ~12.5-13.1 GB (mostly the mapped model file) |
+| Qwen3.6-35B-A3B `-c 65536 -ngl 22 --cpu-moe` (`local-deep`) | ~1.85-1.89 GB | ~13 GB (mostly the mapped model file) |
 | gpt-oss-20b `--cpu-moe -ub 512` | ~1.9 GB | ~11.5 GB (mostly the mapped model file) |
 | LFM2.5-24B `--cpu-moe` | ~1.9 GB | ~13.5-14.5 GB |
 | other services (Immich incl. ML spikes of 1-3 GB, web app, etc.) | – | ~11 GB |
