@@ -99,7 +99,7 @@ docs updated, and every step's verification output recorded in this file under "
   category), so none of these show it. Deployed now: Homarr v2.16.0, Immich v3.4.2, Caddy 2.11.9, FreeLLMAPI v0.16.67, Glances 4.5.10.
 - **OpenCode app tile**: app `szlt2ffkfa52s57o194xsukr`, https://opencode.fx504.duckdns.org (ping same, 200 from the
   container), dashboard-icons `opencode.svg`; 10th tile in the Homelab row.
-- Layout: Homelab base height 4 (row 0 = 10 tiles; web-orch 4×2 and Releases 6×2 below); mobile height 10
+- Layout: Homelab base height 3 (row 0 = 10 tiles; web-orch 4×2 and Releases 6×2 below); mobile height 10
   (tiles rows 0–3, web-orch 3×2, Releases 3×4). System section untouched.
 - Deferred: "Local models / llama-swap slot" tile until web-orch exposes `GET /api/local/slots`. Homarr's llama.cpp
   widget was not added and nothing points at llama-swap `/props`, `/slots`, `/metrics` or `/upstream` (these load models).
