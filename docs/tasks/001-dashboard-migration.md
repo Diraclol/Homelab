@@ -78,3 +78,31 @@ docs updated, and every step's verification output recorded in this file under "
 - Caddyfile backed up to /var/mnt/storage/backups/update-2026-12/Caddyfile.pre-homarr; `@home` now proxies 127.0.0.1:7575; validated + reloaded.
 - Checks: home/photos/web/files/opencode/tv all 200 via `--resolve`; home serves Homarr; Homarr login 200; web-orch embed CSP allows home.fx504.
 - Homepage stopped (not removed). Rollback: set `@home` back to 127.0.0.1:3001, `caddy reload`, `docker compose start` in stacks/homepage. Remove after 2 weeks (~2026-12-22).
+
+### 2026-12-08 Widgets round (web-orch custom widget, Releases, OpenCode tile)
+- Board backed up first: /var/mnt/storage/backups/update-2026-12/homarr-board-before-widgets.json (600; contains the old iframe URL).
+- **web-orch custom widget** (Homarr v2 Custom JSX widget, definition `yhxhtiasiwgwi1qurtgmih3k`, "web-orch status"):
+  source `https://web.fx504.duckdns.org`, auth `bearer`, one load request `GET /api/widget` (cache 10 s, board refresh 30 s).
+  Created with `customWidget.create`; the status key was read from the old iframe URL into a shell variable and passed as
+  the source's `apiKey` secret, so it now lives encrypted in Homarr's DB and the server makes the request. Checked: the
+  anonymous `widget.customApi.getData` response and the public board JSON contain no key; the container resolves
+  web.fx504 to 192.168.4.38 and gets 200. Shows overall status, tiers online, Local/Zen/Free badges (tok/s, models up,
+  quota), agents busy, jobs, local tok/s, CPU temp, requests/success/failovers 1h, alerts, preset/main/checker/advisor;
+  null fields show "—". Iframe item removed after the widget rendered live data. The CSP `frame-ancestors` entry for
+  the embed is no longer needed by the board (left as is).
+- **Releases widget** (compact, count summary): Homarr, Immich, Caddy, FreeLLMAPI, Glances, llama.cpp, llama-swap,
+  Sunshine. Filters: `v` + 3 parts and no prereleases for most (hides Immich/Caddy RCs); llama.cpp uses `b` + 1 part and
+  allows prereleases (GitHub flags every build as prerelease); llama-swap `v` + 1 part. Sunshine's repo moved:
+  LizardByte/Sunshine → SunshineStream/Sunshine (tracked under the new name). Glances is tracked only (5.x shows as
+  the latest release; we stay on 4.5.10). No GitHub token, so it uses unauthenticated API calls cached 6 h.
+  Deployed versions: Homarr 2.16 can show the running version only through *arr integrations (serviceVersion
+  category), so none of these show it. Deployed now: Homarr v2.16.0, Immich v3.4.2, Caddy 2.11.9, FreeLLMAPI v0.16.67, Glances 4.5.10.
+- **OpenCode app tile**: app `szlt2ffkfa52s57o194xsukr`, https://opencode.fx504.duckdns.org (ping same, 200 from the
+  container), dashboard-icons `opencode.svg`; 10th tile in the Homelab row.
+- Layout: Homelab base height 4 (row 0 = 10 tiles; web-orch 4×2 and Releases 6×2 below); mobile height 10
+  (tiles rows 0–3, web-orch 3×2, Releases 3×4). System section untouched.
+- Deferred: "Local models / llama-swap slot" tile until web-orch exposes `GET /api/local/slots`. Homarr's llama.cpp
+  widget was not added and nothing points at llama-swap `/props`, `/slots`, `/metrics` or `/upstream` (these load models).
+- Screenshots: Outbox/dashboard-migration/homarr-desktop-1440x900-widgets.png, homarr-mobile-390x844-widgets.png,
+  homarr-mobile-full-widgets.png. The headless phone shots overflow on the right; the same happens with the new items
+  removed, so it predates this round (headless window width or the board's background CSS), not the new widgets.
