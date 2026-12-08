@@ -24,17 +24,17 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:7575/boards/home   # 2
 
 | Section | Widgets |
 |---|---|
-| Homelab | Clock, Weather (Ottawa), System resources (Glances), app tiles: Dockge, Immich, web-orch, FreeLLMAPI, Sunshine, Files, Moonlight Web, Glances, OpenCode, Status |
+| Homelab | Clock, Weather (Ottawa), System resources (Glances), app tiles: Dockge, Immich, web-orch, FreeLLMAPI, Sunshine, Files, Moonlight Web, Glances, OpenCode |
 | Status (sidebar) | Health (CPU load + temp, NVMe and SATA disks), Photos (Immich server stats), Releases (8 tracked projects), Image updates (What's Up Docker), Alerts (ntfy, Gatus down/up) |
 | Models & repos | web-orch status (custom widget → `/api/widget`), Local models (custom widget → web-orch `/api/local/slots`), Repos & links |
-| Containers & uptime | Containers (admin only, actions hidden), Uptime (Gatus), CPU trend (Glances graph) |
-| Assistant & notes | Assistant (FreeLLMAPI `auto`, discovery off), Notes |
+| Containers | Containers (admin only, actions hidden), CPU trend (Glances graph) |
+| Notes | Notes (full width) |
 
 Look: One Dark Pro colours, dragon wallpaper (`/var/mnt/storage/docker/stacks/homarr/dragon.jpg`, uploaded as media).
 
 ## Editing
 
-- UI: log in as the admin, then Edit mode. API: the OpenCode `homarr` skill / `~/.local/bin/homarr-api` (backs up the
+- UI: log in as the admin, then Edit mode. The Assistant (FreeLLMAPI `auto`) opens anywhere with Shift + A; it has no board widget. API: the OpenCode `homarr` skill / `~/.local/bin/homarr-api` (backs up the
   board first; `board.saveBoard` deletes anything you omit).
 - Immich integration: URL `https://photos.fx504.duckdns.org` (Immich listens on loopback only, so the container goes
   through Caddy), key `homarr` with only `user.read` + `server.statistics`: it can't read or download photos.
