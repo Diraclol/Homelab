@@ -43,3 +43,23 @@ New dashboard live at home.fx504.duckdns.org with every old tile working, web-or
 docs updated, and every step's verification output recorded in this file under "Log".
 
 ## Log
+
+### 2026-12-08 — Phase 0 (inventory, read-only)
+
+- Read every Homepage config file (`services.yaml`, `widgets.yaml`, `settings.yaml`, `docker.yaml`, `bookmarks.yaml`, `proxmox.yaml`, `kubernetes.yaml`, compose, `.env` key names only).
+- Tile/widget → source table recorded in `stacks/homarr/README.md`: Glances v4 (`http://192.168.4.38:61208`) for CPU/MEM/GPU/storage/ethernet + temps, Immich stats, Docker status, direct links (Dockge, Immich, web-orch, FreeLLMAPI, Sunshine, Files, Moonlight Web, Glances, Cockpit), openmeteo Ottawa, clock, logo. Bookmarks/Proxmox/Kubernetes were empty.
+
+### 2026-12-08 — Phase 2 (Homarr built side by side; Homepage untouched)
+
+- Stack: `/var/mnt/storage/docker/stacks/homarr/` (`compose.yaml`, `.env` 600, `appdata/`). Image `ghcr.io/homarr-labs/homarr:v2.16.0` (pinned). Port `127.0.0.1:7575` (3001, 8090 and 8095 were taken). Data inside the stack dir; no `/var/mnt/storage` bind. Docker socket mounted `:ro`, `PGID`/`group_add` = host docker GID 958.
+- Verified: `docker ps` → `homarr Up (healthy)`; `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:7575/boards/home` → `200` (anonymous).
+- Onboarding: admin user `jguy`; generated password in `ADMIN-CREDENTIALS.txt` (600, not committed). Board `home` public, 10-column base layout + 3-column mobile layout.
+- Board contents (tRPC `board.saveBoard`): clock, weather (Ottawa 45.4215/-75.6972, °C, humidity + wind), `systemResources` + `healthMonitoring` on the Glances integration, 9 app tiles, web-orch `iframe` (`/embed/status?layout=card#key=…`). One Dark Pro: body `#282c34`, cards `#21252b`, text `#abb2bf`, primary `#61afef`, secondary `#c678dd`.
+- Glances integration: `faqtyazk…`, test connection and live widgets OK (`wget http://192.168.4.38:61208/api/4/cpu` from inside the container → 200; screenshots show live CPU/MEM/GPU/disk/network and temps).
+- Immich integration: **blocked** — create returns `Error: 403` because the Homepage API key lacks `user.read`; `/api/server/statistics` works (photos 1694, videos 137) but `/api/users/me` is 403. Tile migrated, stats widget not; needs a new key with `user.read`.
+- Docker container table: `docker.getContainers` is admin-only, so it cannot render on a public board; app ping dots provide the up/down status instead (same signal as Homepage's dots).
+- web-orch iframe CSP: `frame-ancestors` allowed only `https://home.fx504.duckdns.org`. Backed up the file to `/var/mnt/storage/backups/2026-12-08/web-orch-config.toml`, added `http://127.0.0.1:7575`, `docker compose restart web-orch`; header now reads `frame-ancestors 'self' https://home.fx504.duckdns.org http://127.0.0.1:7575`. Embed renders `Web ok · 3/3 tiers up · FreeLLMAPI ok · Local ok · Zen ok 12 models · Agents 1 · Preset Probation`.
+- Screenshots copied to `/var/mnt/storage/drive/Outbox/dashboard-migration/`:
+  `homepage-desktop-1440x900.png`, `homepage-mobile-390x844.png`, `homarr-desktop-1440x900.png`, `homarr-mobile-390x844.png`, `homarr-mobile-scrolled-390x844.png`, `web-orch-embed-card.png`.
+- Stack mirrored to `stacks/homarr/` (compose + README, no `.env`, no appdata, no credentials) and committed as `Homarr: side-by-side test dashboard (Phase 2)`.
+- **Stopped before Phase 3**: Caddyfile unchanged, Homepage still running on 127.0.0.1:3001. Waiting for the user's OK on the screenshots.

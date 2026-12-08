@@ -178,3 +178,9 @@ Hermes was built on an assumption and cost six hours. Copilot was installed and 
 - FileBrowser deployed for file transfers — accessible at filebrowser.fx504.duckdns.org
 - Created drive folder structure: `/var/mnt/storage/drive/Inbox/` (uploads) and `drive/Outbox/` (agent deliverables) — renamed 2026-12-06
 - Added FileBrowser to Caddy reverse proxy and Homepage dashboard
+
+## RECENT WORK (2026-12-08)
+- Homarr v2.16.0 deployed as a **side-by-side test dashboard** at `127.0.0.1:7575` (stack `stacks/homarr/`, data and secrets local, docker socket read-only). Homepage is still the live dashboard on `home.fx504.duckdns.org`; nothing is cut over yet.
+- Board `home`: Glances system resources/health (CPU, MEM, GPU, NVMe + SATA, network, temps), 9 service tiles, Ottawa clock/weather, web-orch status iframe (One Dark Pro theme).
+- web-orch `config.toml` `frame_ancestors` now also allows `http://127.0.0.1:7575` (pre-change backup: `/var/mnt/storage/backups/2026-12-08/web-orch-config.toml`).
+- Known gap before cut-over: Immich stats widget needs an API key with `user.read`; the Homepage key only has `server.statistics`.

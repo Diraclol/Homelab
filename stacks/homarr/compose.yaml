@@ -1,0 +1,22 @@
+name: homarr
+services:
+  homarr:
+    image: ghcr.io/homarr-labs/homarr:v2.16.0
+    container_name: homarr
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PUID: "1000"
+      PGID: "958"    # host docker group: needed for the read-only socket bind
+      LOG_LEVEL: info
+    ports:
+      - 127.0.0.1:7575:7575
+    volumes:
+      - ./appdata:/appdata
+      - /var/run/docker.sock:/var/run/docker.sock:ro   # Docker integration (read-only bind; Homepage keeps its own)
+    group_add:
+      - "958"                                          # host docker group, socket is root:docker 660
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
