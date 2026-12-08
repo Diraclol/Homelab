@@ -32,7 +32,7 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 
 	@home host home.fx504.duckdns.org
 	handle @home {
-		# 2026-12-08: Homarr (stacks/homarr). Homepage retired (archive: backups/cleanup-2026-12-06/homepage-stack-retired-2026-12-08.tgz).
+		# Homarr (stacks/homarr)
 		reverse_proxy 127.0.0.1:7575
 	}
 
@@ -41,14 +41,6 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 		reverse_proxy 127.0.0.1:61208
 	}
 
-	@cockpit host cockpit.fx504.duckdns.org
-	handle @cockpit {
-		reverse_proxy https://127.0.0.1:9090 {
-			transport http {
-				tls_insecure_skip_verify
-			}
-		}
-	}
 
 	@stream host stream.fx504.duckdns.org
 	handle @stream {
@@ -81,7 +73,7 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 	}
 
 	# OpenCode server (web UI + Android app pairing). LAN/tailnet/loopback clients only.
-	# No access log here: pairing links carry one-time codes. Docs: ~/homelab/docs/OPENCODE.md
+	# No access log here: pairing links carry one-time codes. Docs: ~/homelab/docs/OPENCODE-REMOTE.md
 	@opencode {
 		host opencode.fx504.duckdns.org
 		remote_ip 127.0.0.0/8 ::1 192.168.4.0/22 100.64.0.0/10 fd7a:115c:a1e0::/48
