@@ -1,0 +1,87 @@
+# llama-swap: three local LLM slots behind one OpenAI-compatible endpoint (127.0.0.1:8090/v1).
+# Replaces stacks/llamacpp (kept for rollback, see README.md). Method and results: ~/homelab/docs/MODEL-LAB.md.
+#
+#   local       all-rounder, resident: preloaded at start, never unloaded by idle time (ttl 0).
+#               Qwen3.5-4B Q4_K_M, 15/33 layers on the GTX 1050. ~2.3 GB RAM, ~1.85 GB VRAM, ~8 s load.
+#   local-fast  quick read-only lookups, summaries, short answers. MiniCPM5-2B Q4_K_M, all layers on the GPU.
+#               ~3x faster generation but made false claims on hard tasks: never unattended edits.
+#   local-deep  longer sessions, loaded on demand. Qwen3.6-35B-A3B UD-IQ3_XXS, 32/40 layers on the GPU with
+#               every MoE expert on the CPU (--cpu-moe). ~12.5 GiB RAM, ~1.85 GB VRAM, ~30 s load.
+#
+# Only one model fits the 2 GB GTX, so the three are one swap group (llama-swap's default: one model at a
+# time). Asking for another slot unloads the current one first. local-fast and local-deep unload after
+# their idle ttl; the "keeper" service in compose.yaml then loads "local" again.
+#
+# local-fast and local-deep are unlisted: /v1/models shows only "local". web-orch reads /props?model=<id>
+# for every listed model, and on llama-swap that request LOADS the model, so listing them would make every
+# web-orch discovery swap models. Clients that want them name them explicitly (OpenCode provider entries).
+#
+# Every server: 16k context, flash attention, q8_0 KV cache, 4 threads (= the 4 physical cores; 8 is slower),
+# one slot, Jinja chat templates, --fit off (use exactly the -ngl given), host prompt cache capped at 2 GB
+# (RAM is shared with Immich ML; OpenCode's ~5-10k-token system prompt makes the cache worth keeping).
+# No iGPU: the container gets the NVIDIA GPU only (no /dev/dri, no Vulkan) - the iGPU is reserved for
+# Sunshine/KRdp encoding.
+
+healthCheckTimeout: 300      # cold load of the 13 GB deep model from SSD + CPU-side setup
+logLevel: info
+logToStdout: "proxy,upstream"
+startPort: 10001
+sendLoadingState: false      # do not inject "loading..." text into reasoning fields (OpenCode, web-orch)
+includeAliasesInList: false
+globalTTL: 0
+unloadTimeout: 15
+
+performance:
+  every: 15s
+  monitors:
+    - use: sysmon
+    - use: nvidia-smi
+
+macros:
+  "server": >-
+    llama-server --host 127.0.0.1 --port ${PORT} --alias ${MODEL_ID}
+    -c 16384 -np 1 -fa on -ctk q8_0 -ctv q8_0 --jinja -t 4 --fit off --cache-ram 2048
+
+models:
+  "local":
+    name: "Qwen3.5-4B Q4_K_M (all-rounder)"
+    description: "Resident all-rounder; default model"
+    ttl: 0
+    cmd: |
+      ${server}
+      -m /models/Qwen3.5-4B-Q4_K_M.gguf
+      -ngl 15
+    capabilities:
+      tools: true
+      context: 16384
+
+  "local-fast":
+    name: "MiniCPM5-2B Q4_K_M (fast, read-only use)"
+    description: "Quick lookups and summaries; not for unattended edits"
+    unlisted: true
+    ttl: 300
+    cmd: |
+      ${server}
+      -m /models/MiniCPM5-2B-Q4_K_M.gguf
+      -ngl 99
+    capabilities:
+      tools: true
+      context: 16384
+
+  "local-deep":
+    name: "Qwen3.6-35B-A3B UD-IQ3_XXS (deep, on demand)"
+    description: "Longer sessions; loads in ~30 s, unloads after 10 min idle"
+    unlisted: true
+    ttl: 600
+    cmd: |
+      ${server}
+      -m /models/Qwen3.6-35B-A3B-UD-IQ3_XXS.gguf
+      -ngl 32 --cpu-moe
+    capabilities:
+      tools: true
+      context: 16384
+
+hooks:
+  on_startup:
+    preload:
+      - "local"

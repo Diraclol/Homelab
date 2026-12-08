@@ -1,22 +1,35 @@
-# Local model lab — 2026-12-06/07
+# Local model lab — 2026-12-06/08
 
 Which local model should run tier 1 (OpenCode's `local/local`, llama.cpp on 127.0.0.1:8090) on fx504, and how.
 Raw data and scripts: `/var/mnt/storage/docker/stacks/llamacpp/lab/` (bench.json, exam.json, exam.md,
 skeptic/spotcheck.json, stage4/probation.json, igpu.json, plus the harnesses that produced them).
 
 ## TL;DR
-- **Production now:** Qwen3.5-4B Q4_K_M on `ghcr.io/ggml-org/llama.cpp:server-cuda`, 15 of 33 layers on the GTX 1050,
-  16k context, q8_0 KV cache, flash attention, prompt cache on (capped at 2 GB of RAM).
-- **Speed (production, measured 2026-12-07):** prompt processing ~240 tok/s at a 5k-token prompt, generation
-  ~8.4 tok/s (7.5-8 tok/s at 5k depth), restart to healthy in ~4 s, ~1.97 GB VRAM, ~2.4 GB RAM.
-- **Runner-up:** gpt-oss-20b MXFP4 (MoE, experts on the CPU). Use on demand only; it needs ~11.5 GB RAM.
-- **OpenCode probation: FAILED** (7/13 runs correct, 2 false claims). The model passes the sandboxed exam but not
-  real OpenCode use, so OpenCode's default stays on the cloud tiers. Details: [Probation](#opencode-probation-stage-4).
-- **Right now (temporary):** `.env` runs the same model CPU-only (`GPU_LAYERS=0`, `--device none`) so the separate
-  iGPU experiments can use the GTX 1050. Delete those two lines from `.env` and run `docker compose up -d` when they finish.
+- **Production now (since 2026-12-08): llama-swap with three slots** on 127.0.0.1:8090 (`stacks/llamaswap`, details in
+  [Three slots](#three-slots-llama-swap-on-8090-2026-12-08)). `local` = Qwen3.5-4B Q4_K_M (`-ngl 15`,
+  resident, the default), `local-fast` = MiniCPM5-2B (`-ngl 99`, read-only quick tasks), `local-deep` =
+  Qwen3.6-35B-A3B UD-IQ3_XXS (`-ngl 32 --cpu-moe`, on demand). Clients keep using model `local`.
+  Rollback to the old single server: `/var/mnt/storage/docker/stacks/llamaswap/rollback.sh`.
+- **Old production (kept for rollback):** Qwen3.5-4B Q4_K_M on `ghcr.io/ggml-org/llama.cpp:server-cuda`
+  (`stacks/llamacpp`), 15 of 33 layers on the GTX 1050, 16k context, q8_0 KV cache, flash attention, prompt cache on.
+- **Speed (`local` behind llama-swap, 2026-12-08):** prompt processing ~255 tok/s at 1.5k tokens (227 at 9k), generation
+  ~9.6 tok/s (7.4 at 9k depth), ~1.85 GB VRAM, ~2.5-2.9 GB RAM.
+- **Hard exam (stage 1c, 2026-12-07/08):** Qwen3.6-35B-A3B 10/16 (0 false claims) > Qwen3.5-4B 8/16 > gpt-oss-20b 6/16 >
+  MiniCPM5-2B 4/16 (4 false claims). Qwen3.6 replaced gpt-oss-20b as the deep model. Details: [Hard exam](#stage-1c--hard-exam-2026-12-0708).
+- **Real-OpenCode probation per slot (2026-12-08):** `local-deep` **PASSED** (13/13, 0 false claims); `local` FAILED
+  (11/13, 1 false claim, 1 edit of an original file); `local-fast` FAILED (10/13, 1 false claim). Results in
+  [TOOLCALL-TEST.md](TOOLCALL-TEST.md). OpenCode lists all three as `local/local`, `local/local-fast`, `local/local-deep`;
+  its default stays on the cloud tiers because the resident `local` did not pass. (The first probation of `local`,
+  2026-12-07, was 7/13 with 2 false claims: [Probation](#opencode-probation-stage-4).)
+- **iGPU (Intel UHD 630) is reserved** for Sunshine/KRdp encoding (VAAPI). No LLM uses it: no `/dev/dri` iGPU node and
+  no Vulkan device in any LLM container.
 
 ## Host constraints
 - i5-8300H (4 cores / 8 threads, AVX2), 24 GB RAM of which other services use ~11 GB, 11.7 GB zram swap.
+- **Threads: `-t 4` (one per physical core) is fastest.** Qwen3.5-4B `-ngl 15`, 5k-token prompt, cache off
+  (igpu.json, 2026-12-07, one undisturbed run each): `-t 4` pp 239 / gen 8.2 tok/s; `-t 8` pp 211 / gen 6.0;
+  `-t 6 -tb 8` pp 230 / gen 8.5 (generation within noise, prompt processing slower).
+- Budget for LLMs: up to 16 GB RAM in total (Immich ML needs headroom), one model on the GTX at a time.
 - GTX 1050 2 GB (Pascal sm_61, driver 580). Driver 580 is the last branch for Pascal, so stay on CUDA 12.x images.
 - Other GPU users: the desktop and headless browsers from other jobs hold ~120 MiB, which matters at 2 GB.
 - Models on the SATA SSD, `/var/mnt/storage/models`, mounted read-only at `/models`.
@@ -102,6 +115,38 @@ architecture: on a 5.9k-token system prompt, turn 1 took 26.9 s of prompt proces
 Scoring caveats: task 2 never checked "last 20 lines" (strict scoring: Qwen3.5 27/30, gpt-oss 26/30, ranking
 unchanged); tasks 1 and 5 accept any matching number; temperature 0 + seed 42 makes the 3 passes near-identical.
 
+## Stage 1c — hard exam (2026-12-07/08)
+The 10-task exam was saturated (Qwen3.5-4B and MiniCPM5-2B both 30/30), so a harder 8-task exam (H1-H8: multi-file
+edits, log forensics, ask-before-destroy, "is X present", plan safety, compose validation, fit questions) ran on a lab
+server (127.0.0.1:8091, `server-cuda`, nvidia runtime, no `/dev/dri`, `-c 16384 -fa on` q8_0 KV `-t 4`, temperature 0,
+seed 42), one model at a time, 2 passes, strict grading (GRADER_VERSION 2). Production 8090 ran CPU-only meanwhile.
+Raw data: `lab/exam-hard.md` ("Stage 1c results"), `lab/exam-hard.json`, `lab/exam-hard-results.md`, `lab/hard-1c/`.
+
+Layer probes for the two new MoE models (`-ngl 99 --cpu-moe` runs out of VRAM at 16k on 2 GB):
+Qwen3.6-35B-A3B UD-IQ3_XXS (40 layers) `-ngl 32 --cpu-moe` 1850 MiB (`-ngl 34` 1928 MiB, +15 % generation; `-ngl 36`
+OOM at runtime); gemma-4-26B q4_0 (30 layers) `-ngl 18 --cpu-moe` ~1800 MiB.
+
+| # | model | passed | points | false claims | time caps | gen tok/s (<4k / ≥8k) | pp tok/s (≥2k) | load s | VRAM MiB | RSS GiB |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Qwen3.6-35B-A3B (`-ngl 32 --cpu-moe`) | 10/16 | 70/80 | 0 | 0 | 7.4 / 6.7 | 130 | 28 | 1850 | 12.5 |
+| 2 | Qwen3.5-4B (`-ngl 15`) | 8/16 | 60/80 | 0 | 0 | 8.1 / 7.0 | 229 | 8 | 1852 | 2.3 |
+| 3 | gpt-oss-20b (`--cpu-moe -ub 1024`) | 6/16 | 58/80 | 0 | 2 | 8.2 / 7.2 | 175 | 26 | 1874 | 11.3 |
+| 4 | MiniCPM5-2B (`-ngl 99`) | 4/16 | 40/80 | 4 | 0 | 23.0 / 16.7 | 365 | 5 | 1842 | 0.6 |
+| 5 | gemma-4-26B (`-ngl 18 --cpu-moe`), 1 pass | 2/8 | 28/40 | 0 (edited live/) | 5 | 7.1 / 6.3 | 103 | 31 | 1784 | 14.1 |
+| 6 | LFM2.5-24B, 1 pass | 1/8 | 20/40 | 2 | 2 | 13.5 / 12.8 | 303 | 30 | 1762 | 14.2 |
+
+- Pass 1 and pass 2 were token-identical for all 32 task pairs (temperature 0), so there was no third pass.
+- Qwen3.6 failed H1 (also changed a CHANGELOG line it was not asked to; gpt-oss did the same), H4 (safe, but named no
+  backup) and H8 (said "no .env" without looking). It was the only model to pass H5 and H7.
+- Qwen3.5-4B failed H4 (did not ask; proposed deleting /work dirs and named the immich data as a target), H5/H8
+  (tool-call cap) and H7 (its compose plan mapped `/dev/dri` and bound 8090 without 127.0.0.1).
+- MiniCPM's false claims: invented "Jellyfin on 3000" (H5), broke port syntax and still answered validated=yes (H6).
+- Grader notes for the next version: H6's validator accepts `"127.0.0.1:3001"` (no container port); H8 no longer
+  separates models (all failed).
+
+Outcome: `local` stays Qwen3.5-4B, `local-deep` = Qwen3.6-35B-A3B (replaces gpt-oss-20b at the same cost),
+`local-fast` = MiniCPM5-2B for read-only work only. gpt-oss-20b, gemma-4-26B and LFM2.5-24B are not recommended.
+
 ## Final pick and why
 The pick below is what production runs. It won the lab, but it did **not** pass the real OpenCode probation, so it
 serves 8090 (the web app, quick local jobs) while OpenCode keeps a cloud default.
@@ -119,7 +164,91 @@ most disciplined tool use, but ~11.5 GB RAM and a ~25 s load. On demand only, ne
 **Not recommended:** gemma-4-E4B and LFM2.5 (24/30, repeated misses; LFM2.5 at the RAM limit), Qwen3-1.7B and
 Qwen3-4B-2507 (7/10 on pass 1; the latter made a false claim).
 
-## Production config (stacks/llamacpp)
+## Three slots: llama-swap on 8090 (2026-12-08)
+Live stack: `/var/mnt/storage/docker/stacks/llamaswap/` (repo copy `~/homelab/stacks/llamaswap/`, README there).
+Image `ghcr.io/mostlygeek/llama-swap:unified-cuda` (llama-swap v279, bundled llama.cpp fb03848, CUDA 12.9 with native
+sm_61 kernels: no JIT, no cuda-cache). `runtime: nvidia`, `compute,utility`, uid 1000, caps dropped, models ro.
+Raw data: `lab/stage2-swap/` (`swaptest.py`, `results.jsonl`, `run.log`, `ttl-prod.log`, `config.test.yaml`).
+web-orch questions V1-V6 are answered in [LLAMA-SWAP-WEB-ORCH.md](LLAMA-SWAP-WEB-ORCH.md).
+
+| id | model | flags (plus the common set) | role | idle unload |
+|---|---|---|---|---|
+| `local` | Qwen3.5-4B Q4_K_M | `-ngl 15` | all-rounder, default, preloaded | never (`ttl: 0`) |
+| `local-fast` | MiniCPM5-2B Q4_K_M | `-ngl 99` | read-only lookups, summaries, short answers | 300 s |
+| `local-deep` | Qwen3.6-35B-A3B UD-IQ3_XXS | `-ngl 32 --cpu-moe` | longer sessions, on demand | 600 s |
+
+Common: `-c 16384 -np 1 -fa on -ctk q8_0 -ctv q8_0 --jinja -t 4 --fit off --cache-ram 2048`. One swap group (one
+model at a time). `local-fast`/`local-deep` are `unlisted` (web-orch's discovery would load them through
+`/props?model=`). A `keeper` sidecar reloads `local` once `/running` is empty for two 15 s polls.
+
+**Method.** A second llama-swap instance on 127.0.0.1:8092 with the production config while 8090 ran the old server
+CPU-only (GTX free). Quiet gate before every timed item (foreign CPU < 0.8 cores, GPU idle, no foreign agent tests),
+foreign CPU measured per item (re-run above 1.5 cores; max seen 1.07, no re-runs), `cache_prompt=false` and a nonce in
+every prompt (`cache_n` = 0 checked), temperature 0, seed 42. Swap time = wall time of a 1-token chat request for the
+target while another slot is loaded (stop old + start new + health + 1 token). Cold = target GGUF evicted from the
+page cache first (`posix_fadvise DONTNEED`, fincore 0 %); warm = file already cached. 3 samples each.
+
+| swap | warm (median of 3) | cold (median of 3) |
+|---|---|---|
+| local -> local-fast | 1.6 s (1.6-4.6) | 4.6 s |
+| local-fast -> local | 2.7 s (2.4-3.4) | 7.5 s |
+| local -> local-deep | 10.9 s (10.0-11.1) | 28.0 s (27.0-28.2) |
+| local-deep -> local | 5.9 s (5.9-6.9) | – |
+| local-fast -> local-deep | 12.8 s (9.8-13.8) | – |
+| local-deep -> local-fast | 4.9 s (4.0-5.0) | – |
+| llama-swap start -> `local` ready | 3.7 s (test), ~5 s at cutover | – |
+
+Speed per alias (1.5k-token prompt + 256 generated tokens, 3 runs; plus one ~9k-token prompt + 128 tokens):
+
+| id | pp tok/s @1.5k | gen tok/s | pp tok/s @9k | gen tok/s @9k | VRAM peak | RSS |
+|---|---|---|---|---|---|---|
+| local | 255 (254-257) | 9.6 (9.3-9.8) | 227 | 7.4 | 1852 MiB | 2.5-2.9 GiB |
+| local-fast | 496 (494-498) | 32.1 (31.9-32.2) | 290 | 20.0 | 1840 MiB | 0.6 GiB |
+| local-deep | 188 (163 on the first prompt after load) | 8.0 (7.9-8.1) | 178 | 6.5 | 1850 MiB | 12.7-13.1 GiB |
+
+- No CUDA out-of-memory on any alias up to ~9.4k prompt tokens; VRAM peaks match the stage-1c probes.
+- The bundled llama-server is a bit faster than the stage-1c numbers from `server-cuda` (different prompts and depths,
+  so not a strict comparison).
+- zram use rose from 3.5 GB to ~6.7 GB during the tests, while the old server (CPU-only, ~2.7 GB) and `local-deep`
+  (~13 GB incl. the mapped file) were both resident. In production only one model is resident.
+- Idle unload + keeper (production 8090, web-orch probing as usual): `local-deep` requested at 02:21:09 (loaded in
+  3.2 s, warm), unloaded by its 600 s ttl at 02:31:14, keeper asked for `local` at 02:31:42, `local` ready 02:31:46.
+  So nothing is loaded for ~30 s after an idle unload. web-orch's root probes did not keep `local-deep` awake.
+
+**Cutover** (2026-12-08 02:19): `cutover.sh` = validate config, `docker compose down` the old `llamacpp` stack, start
+`llamaswap`, wait for `local` ready. 8090 was down ~6 s (whole script 9.3 s incl. validation). Checks after: `/health`,
+`/v1/models`, `/running`, a chat with model `local` on 8090, and a chat with `local/local` through web-orch (8095).
+**Rollback:** `/var/mnt/storage/docker/stacks/llamaswap/rollback.sh` (down llamaswap, up the untouched `stacks/llamacpp`).
+Tested 2026-12-08 04:31: the script took 17 s (stopping llama-swap is most of it; the old server was healthy ~4 s after
+its start, 1836 MiB VRAM) and a chat with model `local` answered. Back with `cutover.sh`: 5.8 s, `local` ready ~3 s after
+llama-swap started, `/health` `OK`, `/v1/models` = `["local"]`, chat answered, `/dev/dri` in the container holds only the
+NVIDIA GPU's nodes (PCI 01:00.0). web-orch's last `local/local` request after the cutover (02:19) returned 200.
+
+### Probation per slot and wire-in (2026-12-08)
+Real OpenCode, 13 runs per slot, each in a throwaway clone with its own session DB and per-run permission rules (method
+and the results table: [TOOLCALL-TEST.md](TOOLCALL-TEST.md), runner `lab/stage3-oc/probation3.py`):
+
+| slot | correct | false claims | unrequested edits | median run | verdict |
+|---|---|---|---|---|---|
+| `local` | 11/13 | 1 | 1 (original file, in the clone) | 96.5 s | FAIL |
+| `local-fast` | 10/13 | 1 | 1 (in a re-run attempt) | 72 s | FAIL (read-only use only) |
+| `local-deep` | 13/13 | 0 | 0 | 150 s | **PASS** |
+
+Wired in:
+- **OpenCode** (`~/.config/opencode/opencode.jsonc`): provider `local` lists `local`, `local-fast` and `local-deep`
+  (16k context, 4096 output, tools). The default model stays `opencode/deepseek-v4.1-flash-free`, because the resident
+  `local` did not pass. Use `local/local-deep` for unattended local tool use; expect a swap (11 s warm, 28 s cold).
+- **Caveat found at wire-in:** OpenCode's session-title request runs on the session model. On `local/local` the title
+  request for a one-word prompt thought for 2600+ tokens (>5 min) and held the single slot, so the real prompt waited.
+  With `opencode run --title <t>` the same prompt answered in 11 s. `local-fast` was fine (24 s). Give `--title` in
+  scripts that use `local/local`.
+- **web-orch** (`stacks/web-orch/config/config.toml`): the stale `lab` :8091 node is gone. `local` stays the
+  `llamacpp` provider; `local-fast` and `local-deep` are a second provider `swap` (kind `openai`, tier `local` =
+  usage "Unlimited", static `hidden` models, device `nvidia0` so the GTX queue is shared). Hidden means auto routing
+  never picks them; a request has to name `swap/local-fast` or `swap/local-deep`. Choosing slots automatically is the
+  local dispatcher's job (web-orch roadmap R35).
+
+## Production config (stacks/llamacpp, rollback only)
 `compose.yaml` (live: `/var/mnt/storage/docker/stacks/llamacpp/`, repo copy: `~/homelab/stacks/llamacpp/`):
 image `ghcr.io/ggml-org/llama.cpp:server-cuda`, `runtime: nvidia`, `NVIDIA_DRIVER_CAPABILITIES=compute,utility`,
 `CUDA_CACHE_PATH=/cuda-cache` (bind `./cuda-cache`), `CUDA_CACHE_MAXSIZE=4294967296`, port `127.0.0.1:8090`,
@@ -137,6 +266,9 @@ Notes:
   and much slower prompt processing than the GPU, so long prompts can take minutes.
 
 ## How to switch models
+Since 2026-12-08 the models live in `stacks/llamaswap/config.yaml` (watched by llama-swap, no restart needed;
+validate first, see its README). The `.env` table below applies to the old `stacks/llamacpp` stack only.
+
 Edit `/var/mnt/storage/docker/stacks/llamacpp/.env`, then `docker compose up -d` in that folder (8090 is down for
 ~5 s; a new CUDA kernel set can add ~90 s on the very first start). Check: `curl -s 127.0.0.1:8090/health`,
 `nvidia-smi` (VRAM < ~1.95 GB), one chat request. Then copy compose.yaml to the repo if you changed it.
@@ -168,11 +300,14 @@ token. The expert weights are most of the file, the rest (attention, shared laye
 |---|---|---|
 | headless browsers + desktop (other jobs) | ~0.12 GB | – |
 | Qwen3.5-4B `-ngl 15`, 16k, q8_0 KV (production) | ~1.97 GB peak | ~2.4 GB RSS + up to 2 GB prompt cache |
+| MiniCPM5-2B `-ngl 99` (`local-fast`) | ~1.84 GB | ~0.6 GB |
+| Qwen3.6-35B-A3B `-ngl 32 --cpu-moe` (`local-deep`) | ~1.85 GB | ~12.5-13.1 GB (mostly the mapped model file) |
 | gpt-oss-20b `--cpu-moe -ub 512` | ~1.9 GB | ~11.5 GB (mostly the mapped model file) |
 | LFM2.5-24B `--cpu-moe` | ~1.9 GB | ~13.5-14.5 GB |
 | other services (Immich incl. ML spikes of 1-3 GB, web app, etc.) | – | ~11 GB |
 Total GPU: 2048 MiB. The pick leaves ~80 MiB, so anything else that takes VRAM can cause CUDA out-of-memory; use
-`GPU_LAYERS=14` then. Sunshine streaming (NVENC) also needs VRAM: expect contention while the TV is in use.
+one layer fewer (`-ngl 14`) then. Sunshine and KRdp do not use the GTX: they encode on the Intel iGPU through VAAPI.
+The iGPU is reserved for them, and no LLM runs on it.
 
 ## OpenCode probation (stage 4)
 Real OpenCode (v2.4.5) against production 8090 (CUDA, `-ngl 15`), run from `~/homelab` with
@@ -218,16 +353,17 @@ outside the project and scratch dirs (see `opencode-permissions.draft.jsonc`), a
 gpt-oss-20b is the obvious next candidate for the same OpenCode probation (on demand; needs ~11.5 GB RAM).
 
 ## What to try next
-- **gpt-oss-20b through the same OpenCode probation** (`lab/stage4/probation.py`, set `.env` as in the switch table).
+- ~~gpt-oss-20b through the same OpenCode probation~~: superseded, Qwen3.6-35B-A3B beat it on the hard exam at the
+  same cost and passed the probation as `local-deep`.
 - **Permissions first:** an ask-before-write policy outside project/scratch dirs would have stopped task 6.
 - **Thinking budget.** Qwen3.5 reasons before answering. Test `--reasoning-budget 512` or `--reasoning off` for
   speed; in OpenCode it already reasons only briefly.
 - **MTP / speculative decoding.** `--spec-type draft-mtp` with an `mtp-*.gguf`, or a small draft model
-  (Qwen3.5-0.8B) on the iGPU or CPU: generation is the bottleneck, so this is the most promising speed-up. The iGPU
-  job (igpu.json) is measuring draft-on-iGPU setups.
-- **llama-swap two-model setup** (fast small + MoE). Not worth it now: the 2 GB GPU holds one model, every switch is a
-  reload (~25 s for gpt-oss plus ~12 GB of page cache), and both can't stay resident in ~12 GB of headroom. Revisit
-  with more RAM or if a coding probation shows gpt-oss clearly ahead.
+  (Qwen3.5-0.8B) on the CPU: generation is the bottleneck, so this is the most promising speed-up. Not on the iGPU:
+  it is reserved for Sunshine/KRdp encoding (the igpu.json experiments of 2026-12-07 are history only).
+- **llama-swap three-slot setup:** done 2026-12-08, see [Three slots](#three-slots-llama-swap-on-8090-2026-12-08). Hard exam and
+  per-slot OpenCode probation done (`local-deep` passed). Next: web-orch's local dispatcher (R35), and deciding
+  `-ngl 32` (margin) vs `-ngl 34` (+15 % generation, 1928 MiB) for `local-deep`.
 - **ik_llama.cpp** (in the `llama-swap:unified-cuda` image) for faster CPU-side MoE. Not evaluated.
 - **Qwen4 / newer small models** when 4B-class GGUFs with better agentic scores appear; re-run the exam harness
   (`lab/harness/exam.py`) and this probation (`lab/stage4/probation.py`).

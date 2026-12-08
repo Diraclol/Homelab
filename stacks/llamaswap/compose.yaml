@@ -1,0 +1,57 @@
+# Local LLMs for OpenCode, web-orch and Homepage: llama-swap on 127.0.0.1:8090 (OpenAI-compatible /v1).
+# Three slots ("local", "local-fast", "local-deep"); models, flags and reasons are in config.yaml.
+# Replaces stacks/llamacpp, which is kept unchanged for rollback: ./rollback.sh (see README.md).
+#
+# Image: llama-swap's unified CUDA image (llama-swap + its own llama-server, CUDA 12.9 with native sm_61
+# kernels for the GTX 1050, so no PTX JIT and no cuda-cache volume). Driver 580 is the last branch for Pascal.
+# GPU: NVIDIA only (runtime nvidia, compute+utility). No /dev/dri and no Vulkan: the iGPU is reserved for
+# Sunshine/KRdp remote-desktop encoding.
+# Temporary port for tests: LLAMASWAP_PORT=8092 docker compose -p llamaswap-test up -d
+name: llamaswap
+services:
+  llamaswap:
+    image: ghcr.io/mostlygeek/llama-swap:unified-cuda
+    container_name: ${LLAMASWAP_NAME:-llamaswap}
+    restart: unless-stopped
+    user: "1000:1000"
+    ports:
+      - "127.0.0.1:${LLAMASWAP_PORT:-8090}:8080"
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - HOME=/tmp
+      - LLAMA_SWAP_CONFIG=/config/${LLAMASWAP_CONFIG:-config.yaml}
+      - LLAMA_SWAP_LISTEN=0.0.0.0:8080
+      - LLAMA_SWAP_WATCH_CONFIG=true     # edits to config.yaml apply without a container restart
+    volumes:
+      - /var/mnt/storage/models:/models:ro
+      - .:/config:ro   # whole stack dir (no secrets): editors that replace config.yaml still reach -watch-config
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+  # Reloads "local" after local-fast / local-deep unload on their idle ttl (see keeper.sh). No GPU, tiny.
+  keeper:
+    image: ghcr.io/mostlygeek/llama-swap:unified-cuda
+    container_name: ${LLAMASWAP_NAME:-llamaswap}-keeper
+    restart: unless-stopped
+    user: "1000:1000"
+    network_mode: "service:llamaswap"
+    depends_on: [llamaswap]
+    entrypoint: ["/bin/bash", "/keeper.sh"]
+    volumes:
+      - ./keeper.sh:/keeper.sh:ro
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    logging: { driver: json-file, options: { max-size: "1m", max-file: "2" } }

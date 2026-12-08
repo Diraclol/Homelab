@@ -25,7 +25,8 @@ reachable from anywhere over Tailscale with nothing exposed to the public intern
 | `homepage` | Homepage | Service dashboard with live status |
 | `immich` | Immich + Postgres + Redis + ML | Self-hosted photo library (replaces Google Photos) |
 | `files` | FileBrowser Quantum | File manager with indexed search across Drive, Home and Storage (replaced FileBrowser 2026-12-06) |
-| `llamacpp` | llama.cpp server (staged) | Local GGUF model for OpenCode, tier 1 (see docs/OPENCODE-MIGRATION.md) |
+| `llamaswap` | llama-swap + llama.cpp (CUDA) | Local LLMs on 127.0.0.1:8090: `local` (resident), `local-fast`, `local-deep` (see docs/MODEL-LAB.md) |
+| `llamacpp` | llama.cpp server (stopped, rollback) | Old single-model server for 8090; `stacks/llamaswap/rollback.sh` brings it back |
 | `moonlight-web` | Moonlight Web + Sunshine | Browser-based game/desktop streaming |
 
 ## Design in one paragraph
