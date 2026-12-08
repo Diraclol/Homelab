@@ -39,3 +39,10 @@ systemctl --user daemon-reload && systemctl --user enable --now homelab-config-b
 ```
 
 User timers need lingering (`loginctl enable-linger`) to run without a login.
+
+## ntfy-to-opencode
+
+`ntfy-to-opencode` + `ntfy-to-opencode.service` (user unit, `~/.local/bin/` and `~/.config/systemd/user/`): streams the
+`fx504-alerts` ntfy topic with the read-only Homarr token and posts every alert as a note in the OpenCode
+"Desk → phone" session (via `~/.local/share/desk-phone/phone.py`), so alerts arrive where the other updates do.
+Reconnects with `?since=<last id>`; retries while OpenCode restarts. Log: `journalctl --user -u ntfy-to-opencode`.

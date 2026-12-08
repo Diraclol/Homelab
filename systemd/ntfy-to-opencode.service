@@ -1,0 +1,13 @@
+[Unit]
+Description=Forward ntfy alerts (fx504-alerts) to the OpenCode "Desk -> phone" session
+After=network-online.target opencode-serve.service
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/bin/ntfy-to-opencode
+Restart=always
+RestartSec=30
+Nice=10
+MemoryMax=64M
+
+[Install]
+WantedBy=default.target
