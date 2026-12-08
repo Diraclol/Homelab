@@ -1,11 +1,8 @@
 # Homelab
 
-Self-hosted services on a single repurposed laptop (Asus TUF FX504, i5-8300H, 24 GB RAM,
-GTX 1050) running Bazzite, an immutable Fedora-based OS. Fourteen containers across ten
-Docker Compose stacks, every service behind HTTPS on a wildcard Let's Encrypt certificate,
-reachable from anywhere over Tailscale with nothing exposed to the public internet.
-
-## Dashboard
+Self-hosted services on one repurposed laptop (Asus TUF FX504: i5-8300H, 24 GB RAM, GTX 1050) running Bazzite, an
+immutable Fedora-based OS. 14 containers in 10 Docker Compose stacks, every service on its own HTTPS hostname with a
+wildcard Let's Encrypt certificate, reachable from anywhere over Tailscale and from nowhere else.
 
 ![Homarr Dashboard](docs/img/homelab-dashboard.jpg)
 ![Glances Monitoring](docs/img/homelab-glances.jpg)
@@ -18,55 +15,60 @@ reachable from anywhere over Tailscale with nothing exposed to the public intern
 
 | Stack | Service | Purpose |
 |---|---|---|
-| `caddy` | Caddy (custom build) + DuckDNS | Reverse proxy, wildcard TLS via DNS-01 |
-| `dockge` | Dockge | Compose stack management UI |
-| `freellmapi` | FreeLLMAPI | Free-tier LLM router/gateway with context handoff |
+| `caddy` | Caddy (custom build) | Reverse proxy, wildcard TLS via DNS-01 |
+| `homarr` | Homarr | Dashboard with live status |
+| `immich` | Immich + Postgres + Valkey + ML | Photo library |
+| `files` | FileBrowser Quantum | File manager with indexed search |
+| `llamaswap` | llama-swap + llama.cpp (CUDA) | Three local LLMs, one loaded on the GPU at a time |
+| `freellmapi` | FreeLLMAPI | Gateway to free-tier cloud LLMs |
+| `web-orch` | web-orch (Rust) | LLM orchestrator: routes across local and cloud models with failover |
+| `moonlight-web` | Moonlight Web + Sunshine | Game and desktop streaming to a browser or the TV |
+| `dockge` | Dockge | Compose stack UI |
 | `glances` | Glances | Host monitoring |
-| `homarr` | Homarr | Service dashboard with live status |
-| `immich` | Immich + Postgres + Redis + ML | Self-hosted photo library |
-| `files` | FileBrowser Quantum | File manager with indexed search across Drive, Home and Storage |
-| `llamaswap` | llama-swap + llama.cpp (CUDA) | Local LLMs on 127.0.0.1:8090: `local` (resident), `local-fast`, `local-deep` (see docs/MODEL-LAB.md) |
-| `moonlight-web` | Moonlight Web + Sunshine | Browser-based game/desktop streaming |
-| `web-orch` | web-orch (Rust) | LLM orchestrator: routes across local models, OpenCode Zen and FreeLLMAPI with failover, roles and a live agent graph |
 
-## Design in one paragraph
+Also on the host: OpenCode (AI coding agent, user service, phone approvals), Cockpit, and KRdp as a Tailscale-only
+remote-desktop fallback.
 
-DNS for the whole domain points at a **private** LAN address, so hostnames only resolve on the
-LAN or over the tailnet. Caddy terminates TLS for every service using a wildcard certificate
-obtained through the DNS-01 challenge (no inbound port 80/443 from the internet is ever needed).
-Tailscale advertises a `/32` subnet route for just this host, so the same hostnames and the same
-certificate work identically at home and away. There is no port forwarding and no public
-exposure. Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+## Design
+
+DNS for the whole domain points at a **private** LAN address, so the hostnames only resolve to something reachable
+on the LAN or over the tailnet. Caddy gets one wildcard certificate through the DNS-01 challenge, so no inbound port
+is ever opened. Tailscale advertises a `/32` route for just this host, so the same names and certificate work at home
+and away. Every container port binds to loopback; only Caddy reaches them. No port forwarding, no public exposure.
 
 ## Docs
 
-| File | What it is |
+| Doc | What it covers |
 |---|---|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Network, proxy, DNS and remote-access design |
-| [docs/INCIDENTS.md](docs/INCIDENTS.md) | Append-only log of every problem: symptom → cause → fix → rule |
-| [docs/RECOVERY.md](docs/RECOVERY.md) | Disaster-recovery runbook, tested |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Why things are the way they are |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | Host, names and TLS, remote access, hostnames and ports |
+| [STATE](docs/STATE.md) | What runs right now, plus a one-line changelog |
+| [DECISIONS](docs/DECISIONS.md) | Why things are the way they are |
+| [INCIDENTS](docs/INCIDENTS.md) | Every problem: symptom → cause → fix → rule |
+| [RECOVERY](docs/RECOVERY.md) | Quick checks, known non-problems, disaster recovery |
+| [UPDATES](docs/UPDATES.md) | How to update safely and roll back |
+| [BACKLOG](docs/BACKLOG.md) | Parked work |
+| [REMOTE-DESKTOP](docs/REMOTE-DESKTOP.md), [FILES-QUANTUM](docs/FILES-QUANTUM.md), [OPENCODE](docs/OPENCODE.md), [DESKTOP-CONTROL](docs/DESKTOP-CONTROL.md), [MODEL-LAB](docs/MODEL-LAB.md) | Service guides |
+| [archive/](docs/archive/README.md) | Dated audits, runbooks and evaluations |
 
 ## Highlights from the incident log
 
-- **Local LLM inference had been running on the CPU for six weeks.** Proved the container could
-  not see the GPU, added the NVIDIA container runtime — roughly 10× throughput.
-- **A streaming service exited cleanly after every reboot but never bound its port.** Replaced
-  process-state checks with a systemd timer that health-checks the listening socket.
-- **A pre-built reverse-proxy image could not bind port 443.** Rebuilt Caddy from source with
-  `xcaddy` to get the DNS-01 plugin working on a non-root container.
+- **Local LLMs ran on the CPU for six weeks.** The container never saw the GPU; one compose line fixed it, ~10x faster.
+- **Every hostname died at once.** Each DNS-01 challenge also reset the DuckDNS record to the public IP; a timer now
+  re-pins the LAN IP.
+- **Streaming worked, but not after a reboot.** Sunshine ran without ever binding its port; a health check now tests
+  the socket, not the process.
+- **A test model copied `/` into `/tmp`.** It "proved" an empty-variable bug by running it; agents now ask before
+  destructive commands and experiment in throwaway directories.
 
 ## Secrets
 
-No secret is committed. Every `.env` has a matching `.env.example` with the variable names and
-nothing else. The credential manager is the source of truth; `.env` files on the host are
-runtime copies. See `.gitignore`.
+No secret is committed. Each `.env` has a `.env.example` with the variable names only. The password manager is the
+source of truth; `.env` files on the host are runtime copies.
 
 ## Layout
 
 ```
-stacks/<name>/compose.yaml   one directory per Compose stack
-stacks/<name>/.env.example   variable names only
-systemd/                     host-level units (battery cap, health-check timers)
-docs/                        architecture, incidents, recovery, decisions
-docs/img/                    screenshots and diagrams
+stacks/<name>/   compose.yaml, .env.example and config per stack
+systemd/         host and user units (battery cap, DNS pin, health checks, OpenCode server)
+docs/            the docs above; docs/img/ for screenshots
+```
