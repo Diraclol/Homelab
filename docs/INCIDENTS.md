@@ -611,3 +611,26 @@ CHECK:   A record correct?   dig +short @ns1.duckdns.org fx504.duckdns.org A  ->
 CHECK:   Pin timer alive?    systemctl list-timers duckdns-pin-lan.timer
 ```
 
+
+### [2026-12-07] /tmp filled to its 9.5 GB quota — a test model copied / into /tmp — SOLVED
+
+```
+SYMPTOM: Every command run by the agent tooling failed with EDQUOT ("Disk quota exceeded")
+         at ~17:45. /tmp is a RAM-backed tmpfs (12 GB) with a 9.5 GB per-user quota.
+CAUSE:   While pstack skills were being tested in OpenCode (allow-all permissions, free cloud
+         model), /ps-blast-radius and /ps-interrogate led the model to "prove" an empty-variable
+         bug by running it: cd $(mktemp -d) && src="" && cp -a "$src/." .  -> copies the whole
+         root filesystem (sysroot, etc, proc, ...) into /tmp. Twice it was caught at ~38 MB;
+         the third run reached 9.5 GB. Nothing was deleted or changed; it only filled RAM/quota.
+FIX:     Killed the cp and its shell; deleted the copy (rm -rf --one-file-system on the mktemp dir).
+         Then:
+         - pstack agents (poteto, poteto-agent, comment-sicko) now ASK before any shell command
+           matching *rm -rf*, *rm -fr*, *rm -Rf*, *rm -r -f*, *rm -f -r*, *cp -a*, *cp -ar*, *cp -ra*
+           (approval appears in the OpenCode phone app; `opencode run` auto-rejects). The Immich
+           shell denies are repeated after those rules so an ask can never loosen them.
+         - every pstack skill carries a "safe experiments" rule (fresh mktemp dir, never on real paths).
+         - LLM test harnesses now use /var/mnt/storage/tmp-lab for scratch, not /tmp.
+RULE:    Never let a model "prove" a destructive bug by running it outside a sandbox. Tests that give
+         a model shell access run in a throwaway copy with a per-session permission ruleset.
+CHECK:   df -h /tmp   (normal: < 1 GB used)
+```
