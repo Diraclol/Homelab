@@ -85,6 +85,12 @@ tail -n 40 ~/.var/app/dev.lizardbyte.app.Sunshine/config/sunshine/sunshine.log
 - moonlight-web: `docker logs --since 15m moonlight-web 2>&1 | grep -E 'No video|timeout|ICE'`.
 - Still broken: use KRdp; a reboot clears all portal and PipeWire state.
 
+**Windows client (mstsc):** KRdp runs in system-user mode (Linux login via PAM), where NLA isn't possible, so
+Windows never shows a password box. Save the login once on the client, then connect:
+`cmdkey /generic:TERMSRV/100.126.33.49 /user:jguy /pass` (type the Linux password), then `mstsc /v:100.126.33.49`;
+accept the self-signed certificate. Symptom without it: connects, then "session has ended" (0x3), and the fx504 log
+shows `pam_authenticate failure` then `PostConnect ... failed`. Source: KRdp README, Known Issues. (Verified 2026-12-08.)
+
 KRdp:
 ```bash
 systemctl --user is-active app-org.kde.krdpserver.service      # active
