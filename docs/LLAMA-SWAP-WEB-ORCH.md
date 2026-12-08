@@ -85,3 +85,30 @@ Installed: `stacks/llamaswap` on 127.0.0.1:8090 since 2026-12-08 ~02:20 (README 
 `mcp-ask-local` failed because plain `/props` is 404 on llama-swap, so web-orch never saw the
 `enable_thinking` toggle. Fix: web-orch PR #3 honours `reasoning = "toggle"` on a model override, and the
 deployed config sets it on the `local` model. Smoke test all PASS. Rollback tag: `web-orch:pre-think-fix`.
+
+## Local dispatcher deployed (2026-12-08, web-orch R35 phases 1-2, `mode = "suggest"`)
+Branch `feature/local-dispatcher` of the Web repo (draft PR, not merged); design and implementation notes in its
+`docs/DISPATCHER.md` (section 18). Deployed as `web-orch:local`; rollback tag `web-orch:pre-dispatcher`, config backup
+`/var/mnt/storage/backups/web-orch-dispatcher-2026-12-08/`.
+- **Config:** provider `local` now has `swap = "llama-swap"` and `[providers.slots] home/fast/deep = local /
+  local-fast / local-deep`; the interim `swap` provider (kind openai, hidden models) is gone, the slots are
+  `local/local`, `local/local-fast`, `local/local-deep`. `quality_prior` 0.70 on deep (probation PASS), 0.35 on fast,
+  `local` unchanged (0.40). `[dispatcher] mode = "suggest"`, `fast_policy = "bursts"` (Q1 default),
+  `fast_allow_tools = false` (local-fast failed tool-use probation). The llama-swap stack was not changed
+  (`local-fast`/`local-deep` stay `unlisted`: web-orch now lists the slot aliases itself).
+- **What web-orch calls on 8090 now:** `/health`, `/running` (every 3 s while active, 15 s idle), `/v1/models`,
+  and `/props?model=<alias>&autoload=false` only for the resident alias, once per residency. Token counting only via
+  `/upstream/local/apply-template|tokenize` while `local` is resident. Never `/upstream/local-fast|local-deep/...`.
+  Checked live: after restart and several discoveries `/running` still showed only `local`.
+- **suggest mode:** auto routing uses only the loaded alias; a long code session is recorded as
+  `dispatch.upgrade`, `would: local-deep` (route explain shows it, `GET /api/local/slots` keeps `last_suggestion`,
+  SQLite `dispatch_events` keeps every decision). Pins (`local/local-deep`, `web/local-deep`, `X-Web-Slot: deep`) and
+  manual loads still swap.
+- **Manual override, live (2026-12-08 ~12:10):** `POST /api/local/slots/load {"slot":"fast"}` -> verified, 4.6 s (cold,
+  same as the lab's 4.6 s), manual lease on local-fast; `{"slot":"home"}` -> verified, 3.1 s (warm). Manual swaps do
+  not spend the hourly swap budget. Smoke test (`--via-caddy --no-opencode-run --no-desktop`) all PASS, MCP now 23
+  tools (`local_slot`).
+- **Still open for the user:** when to set `mode = "auto"` (design: after ~a week or 200 decisions of shadow data;
+  `dispatch_events` has the numbers); Q2 (OpenCode via `web/local` vs direct 8090: direct calls show up as foreign
+  swaps, which web-orch follows); recording a Web probation pass for local-deep's fingerprint (tools requests are
+  still gated off all local slots by `require_probation_for_tools`).
