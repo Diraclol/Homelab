@@ -87,7 +87,7 @@ Installed: `stacks/llamaswap` on 127.0.0.1:8090 since 2026-12-08 ~02:20 (README 
 deployed config sets it on the `local` model. Smoke test all PASS. Rollback tag: `web-orch:pre-think-fix`.
 
 ## Local dispatcher deployed (2026-12-08, web-orch R35 phases 1-2, `mode = "suggest"`)
-Branch `feature/local-dispatcher` of the Web repo (draft PR, not merged); design and implementation notes in its
+Branch `feature/local-dispatcher` of the Web repo (draft PR https://github.com/Diraclol/Web/pull/4, not merged); design and implementation notes in its
 `docs/DISPATCHER.md` (section 18). Deployed as `web-orch:local`; rollback tag `web-orch:pre-dispatcher`, config backup
 `/var/mnt/storage/backups/web-orch-dispatcher-2026-12-08/`.
 - **Config:** provider `local` now has `swap = "llama-swap"` and `[providers.slots] home/fast/deep = local /
@@ -112,3 +112,8 @@ Branch `feature/local-dispatcher` of the Web repo (draft PR, not merged); design
   `dispatch_events` has the numbers); Q2 (OpenCode via `web/local` vs direct 8090: direct calls show up as foreign
   swaps, which web-orch follows); recording a Web probation pass for local-deep's fingerprint (tools requests are
   still gated off all local slots by `require_probation_for_tools`).
+- **Review fixes (same day, redeployed, smoke PASS):** the executor re-checks before naming an alias, so a decision
+  that went stale in the queue can no longer swap (it skips with `gate.swap`); token counts only while `local` is the
+  settled resident; breaker bypass only re-admits the loaded alias; leases start when an alias is actually used.
+- **Restart note:** slot tracker, leases and learned load times live in memory; after a web-orch restart load times
+  start again from the priors (4/2/11 s warm, 8/5/28 s cold).
