@@ -18,6 +18,22 @@ account, approvals expire after a few minutes, token stored with the other secre
 API needs an inbound webhook; unofficial libraries break the ToS) and SMS (paid, inbound webhook). ntfy.sh is alerts
 only. Bridge: OpenCode `/api/event` + `/api/session/*/permission/*/reply`, plus the existing phone forms.
 
+## B3: CPU undervolt via the BIOS "Overclocking Lock" (staged 2026-12-09)
+
+Why: under LLM load the i5-8300H sits at ~88 °C and throttles (see MODEL-LAB.md, Hardware limits); an undervolt could
+cut 5-10 °C. Blocked today: MSR 0x194 bit 20 (Overclocking Lock) is set and `tools/uv.py set -50` reads back 0.
+Found in BIOS FX504GD.322 (IFR via UEFIExtract + ifrextractor, offline): "Overclocking Lock" = variable `Setup`
+(GUID EC87D643-EBA4-4BB5-A1E5-3F3E36B20DA9, 0x11D3 bytes), offset **0x65C**, 1 byte, default 1 (Enabled). The variable
+is boot-time only (not visible in Linux), so it needs an EFI shell. Steps (the user runs them):
+1. USB, FAT32, `EFI/BOOT/BOOTX64.EFI` = modGRUBShell (datasone/grub-mod-setup_var; check its README for command names).
+2. Esc at the Asus logo, boot the USB. Read first: `setup_var_cv Setup 0x65C 0x1` must print 0x01; then
+   `setup_var_cv Setup 0x65C 0x1 0x0`; `reboot`.
+3. Linux: `sudo python3 tools/uv.py read` (lock "not set"), then `set -50` -> -75 -> -100 (max -125) with stress and
+   model benchmarks; keep last stable + 10 mV; a root boot service re-applies it (offsets reset every boot).
+Risks: a wrong byte can stop the laptop from booting (recovery: open the bottom cover, unplug the battery = CMOS
+reset); `AsusSetupBackup` may restore the old value; re-opens Plundervolt (SGX only). BIOS downgrade route rejected
+(needs Windows WinFlash, brick risk).
+
 ## Other parked items
 
 - **moonlight-web v2.10.0 → v3.x**: optional (TV hardware decode above 720p); pairing is the fragile part, so it gets
