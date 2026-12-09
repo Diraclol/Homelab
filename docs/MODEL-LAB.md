@@ -313,6 +313,19 @@ container (page cache included). Details and all numbers: [model-lab/gpt-oss-120
   hour). **No `local-huge` alias** recommended. It would take ~64 GB of RAM to keep the experts cached. The 63.4 GB file
   was deleted after the test (2026-12-08).
 
+## Hardware limits (checked 2026-12-09; don't retry)
+- **Thermals:** under LLM load the CPU sits at ~88 °C and throttles (package throttle count > 1.4 million), clocks
+  2.1-3.2 GHz instead of up to 4.0. Repasted summer 2026. `fan_boost_mode` 1 (overboost) is available:
+  `echo 1 | sudo tee /sys/devices/platform/asus-nb-wmi/fan_boost_mode` (resets at boot); `asusctl profile` is not
+  supported on this model.
+- **Undervolting: not possible.** BIOS FX504GD.322 (2021-08) is post-Plundervolt; Asus locks the voltage interface and
+  the BIOS has no unlock. Secure Boot is off and lockdown is none, so tools would run, but writes are ignored. A BIOS
+  downgrade is not worth the brick risk.
+- **RAM:** 8 GiB (ChannelA) + 16 GiB (ChannelB), both at 2400 MT/s: 16 GiB dual-channel (flex mode), the last 8 GiB
+  single-channel. The user keeps 8 GB free for the desktop; LLMs get the rest (~15 GB). No hardware purchases planned.
+- **Disks:** models on the SATA SSD (~430 MB/s, `/var/mnt/storage/models`); the NVMe (~91 GB free) is 3-4x faster to
+  load from. GPU: GTX 1050 2 GB, soldered; no Thunderbolt for an eGPU.
+
 ## Production config (stacks/llamacpp, rollback only)
 `compose.yaml` (live: `/var/mnt/storage/docker/stacks/llamacpp/`, repo copy: `~/homelab/stacks/llamacpp/`):
 image `ghcr.io/ggml-org/llama.cpp:server-cuda`, `runtime: nvidia`, `NVIDIA_DRIVER_CAPABILITIES=compute,utility`,
