@@ -43,24 +43,31 @@ With `opencode run -m local/local`, pass `--title`, or the title request blocks 
 
 ## Permissions
 
-`opencode.jsonc` holds an ask policy (245 global rules, last match wins). Reads, search and normal development are
-allowed. It asks before sudo and package installs, `rm`/`mv` outside `/tmp`, `git push` and history rewrites,
-`docker compose down`/`up`/`restart`, `docker run`/`tag`/`restart` and other container-changing Docker commands, stack scripts (`rollback.sh`, `cutover.sh`), `homarr-api post`, llama-swap model loads (`/upstream/`, `/api/models/`) and the lab port 8091, `systemctl` changes, `kill`/reboot, network and tunnel
-tools, edits to Caddy, `~/.config/opencode`, systemd or `.bashrc`, `eval`/`bash -c`, Notion writes, edits outside
-`~/Workspace`, `~/Projects`, `~/homelab`, `/tmp` and the Files Outbox, and reads of secret files (`.env`, `*CREDENTIALS*`, `~/.config/secrets/*`; OpenCode's own `read *.env` default was being overridden by rule 0 until 2026-12-08).
-Everything under `/var/mnt/storage/immich` is denied, and those deny rules come last for every agent.
+Full access by the user's choice (2026-12-08): `opencode.jsonc` allows everything (any command, any file, secrets,
+`git push`, docker, installs, Notion writes) and asks on the phone for only two kinds of command:
+- **Kernel and system level:** sudo/pkexec/run0/su, rpm-ostree/ostree/bootc/dnf, kernel modules and `sysctl -w`,
+  grub/dracut, disks (mkfs, fdisk, parted, wipefs, cryptsetup, dd, mount), firewall (nft, iptables, firewall-cmd),
+  system `systemctl` (user units are allowed), reboot/shutdown/poweroff.
+- **Deleting:** `rm`, `rmdir`, `unlink`, `shred`, `truncate`, `git clean`, `find -delete`, `xargs rm`, `rsync --delete`,
+  Python `os.remove`/`shutil.rmtree`, `docker rm/rmi`, prunes and `docker compose down -v`. Matched at the start of a
+  command and after `;`, a space or a quote, so `sudo rm` and `bash -c 'rm ...'` ask too.
 
-Limits: patterns only see command text (`d=/x; ls "$d"` slips through), and "Allow always" saves broad patterns
-such as `bash *`, so use **Allow once** on the phone. Saved approvals: `opencode api permission.saved.list`.
-Reference copy and test results: [archive/opencode-permissions.draft.jsonc](archive/opencode-permissions.draft.jsonc),
-[archive/OPENCODE-REMOTE.md](archive/OPENCODE-REMOTE.md).
+Still denied: everything under `/var/mnt/storage/immich` (last rules, every agent); `find` at `/` or `/var`, and
+recursive `grep`/`du` over the data disk ask, because they walk the photo library. The desktop is driven only by the
+`desktop` agent. AGENTS.md adds: plan first (todo list), then act step by step; use secrets but never print them.
+
+Limits: patterns only see command text (`d=/x; rm "$d"` is still caught by `rm *`, but a script file that deletes is
+not); `> /sys/...` redirects aren't seen (writing there needs sudo anyway). When an "ask" and a "deny" rule both
+match, "ask" won in tests, so don't overlap them. Check a rule without running anything:
+`POST /api/session/{id}/permission` with `{"action":"shell","resources":["<command>"]}`. Previous stricter policy:
+`/var/mnt/storage/backups/2026-12-08/opencode.jsonc.pre-full-access`.
 
 ## Agents, commands, skills
 
 - `desktop`: the only agent allowed to see and drive the KDE desktop. See [DESKTOP-CONTROL.md](DESKTOP-CONTROL.md).
 - `local`, `fallback`: shortcuts to the local and FreeLLMAPI tiers. `tutor`: coursework. `web-chat`: web-orch.
 - pstack (MIT, adapted from `backnotprop/pstack`): agents `poteto`, `poteto-agent`, `comment-sicko`, 51 manual-only
-  skills and `/poteto`, `/ps-*` commands. The three agents ask before `rm -rf`-style and `cp -a` commands.
+  skills and `/poteto`, `/ps-*` commands. The three agents ask before `rm -rf`-style commands.
   Remove by deleting the skill folders that contain `LICENSE-pstack`, those agents and commands, then `opencode reload`.
   Details: [archive/OPENCODE-PSTACK.md](archive/OPENCODE-PSTACK.md).
 - Own skills: `homelab-ops`, `homarr`, `fx504-expose-service`, `web-orchestrator`, `desktop-control`, `bazzite-doctor`.
@@ -76,17 +83,12 @@ exposure) and points at skills for details:
   `homelab-inventory` (`~/.local/bin`, read-only) prints live containers, health, stack dirs, Caddy routes and, with
   `--routes`, curls every hostname via 192.168.4.38.
 - **homarr**: board and apps through tRPC with an admin session, using `homarr-api` (`~/.local/bin`): `login`
-  (reads `stacks/homarr/ADMIN-CREDENTIALS.txt` itself, prints nothing secret), `board`, `backup-board`, `get`, `post`
-  (asks). Backup first; `saveBoard` deletes omitted items; widget keys only via `customWidget.secretSet`; headless
+  (reads `stacks/homarr/ADMIN-CREDENTIALS.txt` itself, prints nothing secret), `board`, `backup-board`, `get`, `post`. Backup first; `saveBoard` deletes omitted items; widget keys only via `customWidget.secretSet`; headless
   Chromium screenshot of the public board.
 - **fx504-expose-service** (same file in `~/.claude/skills`): Caddy route by in-place edit + Homarr tile.
 
-Container permissions: `docker ps/logs/inspect/compose config`, reading stack files, `homelab-inventory`,
-`homarr-api get`, Caddy `validate`/`cat`/`stat` are allowed. Editing files under `/var/mnt/storage/docker/stacks`,
-`docker compose up -d`, restarts, Caddy reload and anything Immich-adjacent ask; the photo library is denied.
-
-Also asks: `find` rooted at `/`, `/var`, `/var/mnt(/storage)` and recursive grep/du over the data disk, because they walk
-the photo library (a test model ran `find /var -name ...`).
+Container permissions: everything is allowed except deletes (`docker rm`, prunes, `compose down -v`) and anything
+mentioning Immich (asks); the photo library is denied.
 
 Tests (2026-12-08, `opencode run`, `freellmapi/auto`, read-only, no `--auto`, 9 runs): container list with health
 (correct, from `docker ps`), Homarr port/URL/how to add a tile (correct once AGENTS.md named the skill file; earlier

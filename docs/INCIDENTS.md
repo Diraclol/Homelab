@@ -28,6 +28,8 @@ FIX:     opencode.jsonc rule 12: shell cat/head/tail/less/grep/sed/awk/strings/b
          opencode/service.json and ~/.freellmapi_key -> deny (`source` still allowed). Checked with
          `POST /api/session/{id}/permission`: deny. Live without a server restart.
 RULE:    don't add an overlapping "ask" rule for the same commands: when ask and deny both matched, ask won.
+LATER:   the same evening the user chose full access (secrets readable); the deny rules were replaced by the
+         AGENTS.md rule "use secrets, never print them". See OPENCODE.md, Permissions.
 
 ### [2026-12-08] Moonlight Web: audio but no video, then Sunshine crashed — SOLVED (workaround)
 SYMPTOM: Moonlight Web connects, no picture, "Terminating connection due to lack of video traffic" after 10 s; Sunshine
