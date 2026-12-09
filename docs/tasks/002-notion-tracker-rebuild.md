@@ -58,3 +58,19 @@ is recorded in web-orch. Prompt:
 > - Post a `phone.py note` after each phase. Append the evidence to the Log section of the task file.
 
 ## Log
+
+### 2026-12-08 run (OpenCode, `web/local-deep`, session ses_da7e16aacfferU4fUtuaN1Cjrv)
+- Phase 0 (19:05-20:05): export + quality report in Outbox/notion-tracker-2026-12-08/. First report was thin; after a
+  nudge it matched an independent Notion count exactly: 87 rows; 2 missing Class, 11 Due Date, 10 Grading Category;
+  1 untitled; 3 duplicate names (4 extra rows); 5 unfinished without due date; 3 unfinished due within 7 days.
+- Problems: printed the Notion token into the session twice (`cat` of notion.env, token as a CLI argument); one
+  malformed tool call; slow (6-7 tok/s, 15k-token context per step).
+- Phase 1: user approved on the phone. The 21:15 copy is complete (87 rows, both formulas, all options). The script
+  was then re-run and made 3 more, EMPTY copies (21:44, 22:17, 22:23) despite a "don't re-run" note; the supervisor's
+  watcher had lapsed (20:35), so nobody caught it for ~3 h. Session interrupted at 23:24; empty copies moved to
+  Notion's trash with the user's OK.
+- Original: not touched by OpenCode. Its last_edited_time moved to 20:17 because the user changed 5 statuses in
+  Notion (editor = the user, not the integration). The copy's 5 statuses were synced; copy == original on all
+  fields for all 87 rows (verified 2026-12-09 ~23:30).
+- Not done yet: Phase 2 (improvement options).
+
