@@ -74,3 +74,16 @@ is recorded in web-orch. Prompt:
   fields for all 87 rows (verified 2026-12-09 ~23:30).
 - Not done yet: Phase 2 (improvement options).
 
+### 2026-12-09 trial: planner `web/local-deep` + `doer` subagent on `web/auto` (Phase 0 only, read-only)
+- 00:14-00:49 (34 min vs ~60 min for the solo run); 4 steps, 3 doer calls; output Outbox/notion-tracker-trial-2026-12-09/.
+- Report correct on every count vs Notion: 87 rows; missing Class 2 / Due Date 11 / Grading Category 10; 1 untitled;
+  3 duplicate names (4 extra rows); 1 unfinished without due date (after the user's own 20:17 edits); 3 due within
+  7 days. The planner checked each doer result before the next step. It gave the doer a mistyped database id in
+  step 1; the doer still exported the right database.
+- Routing (web-orch): planner 29 requests on local/local-deep (9 errors, retried); doer 42 requests, 33 served by
+  freellmapi/auto (cloud) and 9 by local-deep.
+- Problem: the planner `cat`-ed notion.env (now denied) and the step-1 doer opened it with the read tool; that
+  doer's later calls went to cloud providers, so the token left the machine -> rotate it. The read tool on secret
+  files is denied since.
+- Verdict: faster and accurate, but a cloud doer must never see secrets or private data it doesn't need.
+
