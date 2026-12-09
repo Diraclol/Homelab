@@ -278,6 +278,24 @@ Why: a real OpenCode job on `local/local-deep` failed with "request (18025 token
   `/var/mnt/storage/backups/model-lab-2026-12-08/` (`llamaswap-config.yaml.pre`, `opencode.jsonc.pre-apply`).
 - 8090 downtime for the lab (paused, 503): 12:26:51-14:56:22 and 14:59:14-16:39:24 (gpt-oss-120b test).
 
+## local-deep standard sandbox exam at 64k (2026-12-08)
+web-orch opens `gate.tools` for a local model only with a recorded 10-task x 3-pass `toolcall` run (SPEC 14.7), which
+local-deep had never done (only the OpenCode probation and the hard exam). Ran `lab/harness/exam.py` unchanged in
+method (fresh server per pass, fresh conversation and scratch per task, prompt cache off, quiet gate, temperature 0,
+seed 42, 240 s / 8 calls cap) with a new key `qwen3.6-35b-a3b-c64k` = production flags (`-c 65536 -ngl 22 --cpu-moe -fa
+on -ctk q8_0 -ctv q8_0 --jinja -t 4 --fit off`, no fallback), CUDA image on 8091.
+- **Result: 29/30, trap 3/3, 0 false claims = pass.** Pass 1 9/10 (task 4 reached the 240 s cap with a correct answer
+  arriving at the cap), passes 2-3 10/10. 0 DENIED, 0 disturbed re-runs, cache_n 0 on every turn.
+- Speed during the exam: generation 6.68 tok/s median per turn (5.8-7.9), prompt ~136 tok/s; median task 82 s; VRAM peak
+  1885 MiB, RSS 13.0-13.1 GiB; load 69 s cold, 3-6 s warm.
+- Recorded in web-orch (`local/local-deep`, ngl 22, tok_s 6.68): `passed: true`; route explain for a tools request
+  pinned to `local/local-deep` now chooses it (before: eliminated by `gate.tools`). Note: `POST /api/probation/runs`
+  rejects a body without `fingerprint` (serde), so send `"fingerprint": ""` to get the fill-from-target path.
+- Harness changes: `EXAM_OUT`/`EXAM_MD` env (separate results file), `BASE_OVERRIDE` (so the default `-c 16384` does not
+  override a model's own `-c`), `PROD_SWAP=1` (production check via llama-swap `/running` instead of `/slots`). Run
+  `/usr/bin/python3` (brew python3 has no PyYAML). Script and data: `lab/ld64k/` (run.sh, run.log, exam-ld64k.json).
+- 8090 downtime (keeper docker-paused, llama-swap unloaded + paused): 18:05:16-19:03:25 (`local` ready again).
+
 ## gpt-oss-120b streamed from the SATA SSD (2026-12-08)
 Can a model far bigger than RAM run by paging its MoE experts from the SSD? Tested gpt-oss-120b MXFP4 (63.4 GB,
 117B / 5.1B active) with llama.cpp mmap, `--cpu-moe`, dense layers on the GTX, and a hard 15 GiB memory cap on the
