@@ -76,3 +76,4 @@ One line per change, oldest first. Details live in the linked docs or the git hi
 | 2026-12-08 | Cockpit removed (unit disabled, route gone); `local-deep` at 64k context is OpenCode's default model; gpt-oss-120b SSD test done and the model deleted; KRdp works from Windows with saved credentials |
 | 2026-12-08 | Nightly config + SQLite backup to the NVMe (`homelab-config-backup.timer`, 03:30, keep 7); ntfy (`ntfy.`) with Gatus down/recovered alerts and a Homarr Alerts widget; FreeLLMAPI v0.16.70; Homarr Website tile uses the site favicon |
 | 2026-12-08 | OpenCode: full access by the user's choice; only kernel/system commands and deletes ask; photos stay denied; AGENTS.md: plan, then act |
+| 2026-12-09 | Tuning lab for `local-deep` (threads, quants, batch size, mlock, -np 2, newer builds, NVMe): production unchanged, llamaswap capped at 15 GiB (`mem_limit`); UD-IQ3_S failed the exam 25/30 ([MODEL-LAB.md](MODEL-LAB.md#tuning-lab-2026-12-09)) |

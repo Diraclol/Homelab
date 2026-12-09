@@ -74,4 +74,8 @@ Test instance on a spare port (needs the GTX free, e.g. production paused):
   cuda-cache volume (the old image needed ~90 s of JIT on its first start).
 - Runs as uid 1000, all capabilities dropped, models mounted read-only, `/tmp` a 64 MB tmpfs.
 - RAM: `local` ~2.3 GB, `local-fast` ~0.6 GB, `local-deep` ~13 GiB at 64k (+ up to 2 GB prompt cache each). Only one
-  is loaded at a time, so the LLM budget stays under 16 GB.
+  is loaded at a time. Since 2026-12-09 the llamaswap container has `mem_limit: 15g` / `memswap_limit: 15g` (the user's
+  rule: 8 GB always free for the desktop). `local-deep` reaches the cap with its page cache and prompt cache; the
+  kernel then reclaims page cache inside the cap, with no measurable slowdown (tuning lab, `~/homelab/docs/MODEL-LAB.md`).
+- Image: `unified-cuda` is still the 2026-12-06 build (`sha256:96a6207a`). The newer v280 build (`unified-cuda-2026-12-08`)
+  measured ~3 % slower for `local-deep`: don't `docker compose pull` without re-measuring.

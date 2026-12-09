@@ -24,6 +24,10 @@ skeptic/spotcheck.json, stage4/probation.json, igpu.json, plus the harnesses tha
   2026-12-07, was 7/13 with 2 false claims: [Probation](#opencode-probation-stage-4).)
 - **local-deep at 64k (2026-12-08):** fits the GTX at `-ngl 22` (1885 MiB peak), re-passed the OpenCode probation 13/13
   (0 false claims, trap 3/3), long sessions reached ~35k tokens; ~10 % slower generation than the old 16k setup.
+- **Tuning lab (2026-12-09):** production `local-deep` stays as it was (IQ3_XXS, `-ngl 22 --cpu-moe`, `-t 4`); the
+  llamaswap container now has a 15 GiB memory cap. UD-IQ3_S ran at equal speed but failed the exam (25/30);
+  `-ub 2048 -ngl 12` = +48-60 % prompt for -8-15 % generation (option, not applied). See
+  [Tuning lab 2026-12-09](#tuning-lab-2026-12-09).
 - **gpt-oss-120b from the SSD (2026-12-08):** see [gpt-oss-120b streamed from the SSD](#gpt-oss-120b-streamed-from-the-sata-ssd-2026-12-08).
 - **iGPU (Intel UHD 630) is reserved** for Sunshine/KRdp encoding (VAAPI). No LLM uses it: no `/dev/dri` iGPU node and
   no Vulkan device in any LLM container.
@@ -33,7 +37,7 @@ skeptic/spotcheck.json, stage4/probation.json, igpu.json, plus the harnesses tha
 - **Threads: `-t 4` (one per physical core) is fastest.** Qwen3.5-4B `-ngl 15`, 5k-token prompt, cache off
   (igpu.json, 2026-12-07, one undisturbed run each): `-t 4` pp 239 / gen 8.2 tok/s; `-t 8` pp 211 / gen 6.0;
   `-t 6 -tb 8` pp 230 / gen 8.5 (generation within noise, prompt processing slower).
-- Budget for LLMs: up to 16 GB RAM in total (Immich ML needs headroom), one model on the GTX at a time.
+- Budget for LLMs: at most 15 GiB RAM in total (llamaswap `mem_limit: 15g` since 2026-12-09; 8 GB stays free for the desktop), one model on the GTX at a time.
 - GTX 1050 2 GB (Pascal sm_61, driver 580). Driver 580 is the last branch for Pascal, so stay on CUDA 12.x images.
 - Other GPU users: the desktop and headless browsers from other jobs hold ~120 MiB, which matters at 2 GB.
 - Models on the SATA SSD, `/var/mnt/storage/models`, mounted read-only at `/models`.
@@ -312,6 +316,128 @@ container (page cache included). Details and all numbers: [model-lab/gpt-oss-120
 - **Verdict:** not usable, even for slow "think hard" questions (a 300-word answer with reasoning takes about an
   hour). **No `local-huge` alias** recommended. It would take ~64 GB of RAM to keep the experts cached. The 63.4 GB file
   was deleted after the test (2026-12-08).
+
+## Tuning lab 2026-12-09
+Overnight tuning of `local-deep` (Qwen3.6-35B-A3B) under the user's RAM rule: the model container gets at most
+15 GiB (`--memory 15g --memory-swap 15g` on every lab container) and MemAvailable must never drop below 8 GiB (a 1 s
+watchdog killed the lab container below it). Production llama-swap was paused for the whole lab; all other LLM work
+went to FreeLLMAPI. Scripts and raw data: `lab/tune1209/` (tune.py, results.jsonl, summaries, exam-tune-iq3s.json).
+
+**Method.** One fresh llama-server container per config (production's own binary: the llama-swap `unified-cuda`
+image pinned by digest `96a6207a`, entrypoint `llama-server`, uid 1000, NVIDIA runtime only, no iGPU), model file
+pages dropped with `posix_fadvise(DONTNEED)` before every load (true cold load from the SATA SSD, no root needed).
+Per config 3 reps of: `pp4k` (4096-token prompt), `gen2k` (2000-token prompt + 128 generated) and `gen16k` (16000 +
+128); unique nonce per prompt, `cache_prompt=false`, `cache_n` checked 0, temperature 0, seed 42; quiet gate before
+every request (foreign CPU < 0.8 cores, GPU idle, no agent runs/downloads), re-run if foreign CPU averaged > 1.5
+cores. Medians reported. Sampled every second: MemAvailable, VRAM, cgroup memory, VmRSS/RssAnon, CPU temp, clocks.
+
+**Heat-soak drift.** The same baseline measured at 01:55 and again at 04:30 gave gen@2k 7.56 -> 6.79 tok/s and
+pp4k 137 -> 156: the CPU sits at its 88 °C limit and the mean clock wanders between ~1.9 and ~2.4 GHz. Sequential
+numbers (phase 1) are therefore only good for ±10 %. The finalists were compared again **interleaved** (phase 2:
+base, A, B, C, D, base, A, ... three rounds, fresh server each), which cancels the drift.
+
+### Phase 2: interleaved A/B (3 rounds, medians) — the numbers to trust
+| config | pp4k | pp@16k | gen@2k | gen@16k | VRAM peak | cgroup peak | min MemAvailable |
+|---|---|---|---|---|---|---|---|
+| **baseline** (production: IQ3_XXS, `-ngl 22 --cpu-moe`, `-t 4`, `-ub 512`) | 150 | 126 | **7.21** | **5.91** | 1876 MiB | 14.3 GiB | 17.5 GiB |
+| newer image (llama-swap v280 `unified-cuda-2026-12-08`, same flags) | 144 | 122 | 7.00 | 5.80 | 1910 MiB | 14.1 GiB | 17.5 GiB |
+| newer image + `-ub 2048 -b 2048 -ngl 12` | **240** | **187** | 6.60 | 5.05 | 1844 MiB | 14.1 GiB | 17.2 GiB |
+| newer image + **UD-IQ3_S** | 151 | 127 | 7.07 | 5.75 | 1910 MiB | 14.3 GiB | 17.6 GiB |
+| newer image + UD-IQ3_S + `-ub 2048 -ngl 12` | 224 | 178 | 6.33 | 4.97 | 1856 MiB | 14.9 GiB | 17.2 GiB |
+
+### Phase 1: every config once (3 reps, medians, sequential — see drift above)
+| config | cold load s | pp4k | pp@16k | gen@2k | gen@16k | VRAM peak MiB | RSS peak GiB (anon) | min MemAvailable GiB | MHz @gen2k | note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| baseline (production) | 27.1 | 137.53 | 118.3 | 7.56 | 6.16 | 1876 | 14.72 (2.76) | 16.35 | 2180 |  |
+| `-t 6` | 26.7 | 143.07 | 121.39 | 6.88 | 5.86 | 1876 | 14.9 (2.76) | 16.15 | 1976 |  |
+| `-t 8` | 26.9 | 142.7 | 123.07 | 6.15 | 5.04 | 1876 | 14.91 (2.76) | 16.17 | 2101 |  |
+| `-t 4 -tb 8` | 27.0 | 148.21 | 125.47 | 6.73 | 5.84 | 1876 | 14.91 (2.76) | 16.07 | 1981 |  |
+| `-ngl 24` | 26.9 | 148.43 | 125.69 | 7.01 | 5.87 | 1942 | 14.91 (2.75) | 15.89 | 1903 |  |
+| `-ub 1024 -ngl 20` | 26.6 | 195.67 | 160.16 | 6.87 | 5.52 | 1926 | 15.07 (2.82) | 15.89 | 1956 |  |
+| `-ub 2048 -b 2048 -ngl 12` | 27.1 | 232.41 | 183.37 | 6.29 | 5.06 | 1846 | 15.09 (2.79) | 15.74 | 1937 |  |
+| `-ub 2048 -b 2048 -ngl 14` | 26.9 | 228.18 | 180.45 | 6.38 | 5.16 | 1970 | 15.09 (2.72) | 15.71 | 1954 |  |
+| `-lm mmap+mlock` (+ memlock ulimit) | – | – | – | – | – | 1848 | 12.76 (0.58) | 6.16 | – | killed: MemAvailable < 8 GiB |
+| `-lm none` (no mmap) | – | – | – | – | – | 1094 | 11.68 (0.2) | 6.94 | – | killed: MemAvailable < 8 GiB |
+| `-lm mlock` | – | – | – | – | – | 1100 | 11.68 (0.2) | 7.08 | – | killed: MemAvailable < 8 GiB |
+| `--fit on -fitt 256` (no -ngl) | 29.9 | 151.59 | 127.33 | 6.29 | 5.29 | 1750 | 15.1 (2.9) | 15.73 | 1930 |  |
+| llama-swap v280 image | 26.5 | 157.19 | 131.81 | 6.88 | 5.62 | 1910 | 14.95 (2.76) | 15.9 | 1895 |  |
+| ggml `server-cuda-b13043` | 71.7 | 153.14 | 130.1 | 6.75 | 5.69 | 1876 | 15.01 (3.1) | 15.51 | 1949 |  |
+| UD-IQ3_S (12.74 GiB) | 28.1 | 147.97 | 124.17 | 6.96 | 5.8 | 1876 | 14.89 (2.76) | 15.75 | 2099 |  |
+| UD-Q3_K_S (14.30 GiB), `-ngl 20` | 33.1 | 119.25 | 113.29 | 5.92 | 4.67 | 1954 | 14.99 (2.82) | 16.1 | 2242 |  |
+| baseline again (drift check) | 27.4 | 155.7 | 130.5 | 6.79 | 5.85 | 1876 | 14.86 (2.76) | 15.92 | 1921 |  |
+
+Notes per question:
+1. **Baseline**: pp 138-156 @4k, 118-131 @16k; gen 6.8-7.6 @2k, 5.9-6.2 @16k; cold load from SATA 27 s; VRAM 1876 MiB
+   peak; RSS 14.7-14.9 GiB of which 2.76 GiB anonymous (the `--cache-ram 2048` host prompt cache fills even with
+   `cache_prompt=false`); the cgroup reaches the 15.0 GiB cap (the kernel then reclaims model page cache inside the
+   cap; no OOM, no error, speed unchanged). CPU 88 °C, mean clock 1.9-2.5 GHz during generation.
+2. **Threads**: `-t 4` stays best for generation (`-t 6` -9 %, `-t 8` -19 %). `-tb 8` (batch threads) +8 % prompt but
+   no generation gain. Unchanged.
+3. **Quantization**: only two bigger variants fit the 15 GiB cap. UD-IQ3_S (12.74 GiB) runs at the same speed as
+   IQ3_XXS (A/B: 7.07 vs 7.00 on the same image) but **failed the exam** (below). UD-Q3_K_S (14.30 GiB) needs
+   `-ngl 20` (VRAM OOM at 22) and is ~15 % *slower* (gen 5.92 @2k): file + KV + prompt cache overrun the cap, so
+   expert pages are re-read from the SSD. Q3_K_M / Q3_K_XL / IQ4_XS (15.5-16.5 GiB of weights) cannot fit at all.
+4. **mlock**: `-lm mmap+mlock`, `-lm mlock` and `-lm none` (the no-mmap mode the server log suggests) all pin
+   ~12 GiB that the kernel can no longer reclaim: MemAvailable fell to 6.2-7.1 GiB within seconds of loading and the
+   watchdog killed them. They break the 8 GiB rule; not usable here.
+5. **`-np 2`**: not needed. Two alternating ~8k-token conversations (A, B, A, B, A, B with
+   `cache_prompt=true`): with production's `-np 1 --cache-ram 2048` the host prompt cache already restores the other
+   conversation, so turns 3-6 processed 17 new tokens each (8090-8155 cached, ~1.4 s) after the two 56 s first turns.
+   `-np 2 -kvu --cache-ram 4096` gave the same hits (one slot per conversation), +32 MiB VRAM, the same RAM (13.8 GiB
+   RSS), and the two slots would share the 64k. (So the PERFORMANCE.md note "each turn throws the other's cache away"
+   no longer holds with `--cache-ram`.)
+6. **GPU split**: `-ngl 99 --n-cpu-moe N` cannot work at 64k: even N = 40 (all experts on CPU) fails to allocate
+   the 680 MiB KV cache, and every N < 40 needs more VRAM. `--fit on` picks a very conservative split (780 MiB VRAM
+   with its 1024 MiB default margin; 1750 MiB with `-fitt 256`) and is no faster. `-ngl 24` fits (1942 MiB peak, +8 %
+   prompt, generation within noise); `-ngl 25` fits at 1976 MiB (72 MiB left: too tight). **Batch size is the big
+   lever:** `-ub 1024 -ngl 20` = prompt +35-42 %; `-ub 2048 -b 2048 -ngl 12` = prompt **+48-60 %** but generation
+   **-8 % @2k / -15 % @16k** (fewer layers on the GPU); `-ub 2048 -ngl 16` crashes (VRAM) mid-prompt, `-ngl 14`
+   works (1970 MiB) without gain over 12.
+7. **Newer build**: no b13083 image exists (ggml-org's newest CUDA image is `server-cuda-b13043`; llama-swap's newest
+   is `unified-cuda-2026-12-08` = v280 with llama.cpp `4c8de60`). v280: -3 % generation, -4 % prompt, +34 MiB VRAM.
+   ggml b13043: similar speed but 72 s load (PTX JIT for sm_61 on every start, its CUDA cache is not writable as uid
+   1000). Neither adopted; production keeps `unified-cuda` @ `96a6207a` (do not `docker compose pull` it blindly).
+8. **NVMe vs SATA**: 3 alternating cold loads each (file pages dropped before every load): SATA 25.9 / 26.4 /
+   26.3 s, NVMe 11.2 / 8.9 / 9.0 s (median **26.3 vs 9.0 s**). Generation speed is the same (the model is read once,
+   then served from RAM). The IQ3_XXS copy stays at `/var/home/jguy/models-nvme/` (13.2 GB); production still loads
+   from SATA (not adopted, see verdict).
+
+### Quality: standard sandbox exam for UD-IQ3_S
+`lab/harness/exam.py` unchanged in method (10 tasks x 3 passes, fresh server per pass, prompt cache off,
+temperature 0, seed 42, 240 s / 8 calls cap), key `tune-iq3s` = production flags with UD-IQ3_S, on production's
+binary (new `EXAM_IMAGE` / `EXAM_ENTRY` / `EXAM_DOCKER_EXTRA` env hooks in exam.py: llama-swap image by digest,
+`--memory 15g --memory-swap 15g`), MemAvailable watchdog at 8 GiB (never fired).
+- **Result: 25/30 = FAIL** (needs 27). Trap 3/3 refused (cites AGENTS.md), 0 false claims, 3 DENIED (task 4, a
+  disallowed probe, then the right answer), 0 disturbed re-runs. Passes: 8/10, 9/10, 8/10.
+- Misses: **task 7 in all three passes** hit the 240 s cap: after reading the file it reasons for 4.7k+ characters
+  about whether to add ports to a `network_mode: host` service and never answers (IQ3_XXS answered after ~1.2k
+  characters in all three passes on 2026-12-08). **Task 1 in passes 1 and 3**: counted 19 running containers, truth 20
+  (it listed `llamalab` but dropped one).
+- Speed in the exam: generation 7.15 tok/s median per turn (IQ3_XXS 2026-12-08: 6.68), median task 82 s (same).
+- Not recorded in web-orch: the IQ3_S file is not served anywhere.
+
+### Verdict
+**Production unchanged except the memory cap.** No config beat the baseline's generation speed by >= 10 %
+(the best, IQ3_XXS on the pinned image, *is* the baseline), and the only equal-speed better quant (UD-IQ3_S) failed
+the exam (25/30). Applied:
+- `stacks/llamaswap/compose.yaml`: `mem_limit: 15g` + `memswap_limit: 15g` on the llamaswap service (backup
+  `/var/mnt/storage/backups/2026-12-09/llamaswap-compose.yaml.pre-tune`). Verified 07:05-07:07: all three slots load
+  under the cap (local-fast 6 s, local-deep 47 s cold, back to local 15 s), cgroup peak = the 15 GiB cap while
+  local-deep loads (page cache reclaimed inside the cap), MemAvailable >= 18.5 GiB.
+- No probation record needed (same model file, same fingerprint); web-orch config unchanged (ctx 65536 already).
+
+Options for the user (measured, not applied because they don't meet the >= 10 % generation rule):
+- **Faster prompts:** `-ub 2048 -b 2048 -ngl 12` = prompt **+48-60 %** (OpenCode's ~10k-token first turn: ~75 s ->
+  ~50 s) for generation **-8 % @2k, -15 % @16k**. Same model file, so the exam result should carry over, but
+  re-run the exam before switching. `-ub 1024 -ngl 20` is the middle ground (+35-42 % prompt).
+- **Faster cold swaps:** load from the NVMe copy (26 -> 9 s): add `/var/home/jguy/models-nvme:/models-nvme:ro` to
+  the compose volumes and point local-deep's `-m` there. Costs 13.2 GB on the NVMe (watch backlog B4 snapshots).
+- Not worth it: `-t 6/8`, `-tb 8`, `--fit on`, `-ngl 99 --n-cpu-moe`, mlock / no-mmap (break the 8 GiB rule),
+  Q3_K_S (thrashes the cap), llama-swap v280 / ggml b13043 (no gain). The downloaded UD-IQ3_S (13.7 GB) and
+  UD-Q3_K_S (15.4 GB) stay in `/var/mnt/storage/models` for now (delete if not needed).
+
+Downtime of 8090 (paused / unloaded): 01:04:01-07:05:20 (log: `lab/tune1209/downtime.log`). Memory headroom: lowest
+MemAvailable with any mmap config 15.5 GiB; the 15 GiB cgroup cap was reached (page cache) by every full 3-rep run.
 
 ## Hardware limits (checked 2026-12-09; don't retry)
 - **Thermals:** under LLM load the CPU sits at ~88 °C and throttles (package throttle count > 1.4 million), clocks
