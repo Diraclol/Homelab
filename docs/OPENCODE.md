@@ -52,6 +52,10 @@ Full access by the user's choice (2026-12-08): `opencode.jsonc` allows everythin
   Python `os.remove`/`shutil.rmtree`, `docker rm/rmi`, prunes and `docker compose down -v`. Matched at the start of a
   command and after `;`, a space or a quote, so `sudo rm` and `bash -c 'rm ...'` ask too.
 
+Also denied: printing secret files (`cat`/`head`/`grep`/... on `~/.config/secrets/*`, `service.json`,
+`ADMIN-CREDENTIALS*`, the FreeLLMAPI key) and the Notion token as a CLI argument. Using them (`source`, inside a
+script) is allowed. Added after the local model printed notion.env three times (2026-12-08/09).
+
 Still denied: everything under `/var/mnt/storage/immich` (last rules, every agent); `find` at `/` or `/var`, and
 recursive `grep`/`du` over the data disk ask, because they walk the photo library. The desktop is driven only by the
 `desktop` agent. AGENTS.md adds: plan first (todo list), then act step by step; use secrets but never print them.
