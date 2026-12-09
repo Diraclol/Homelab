@@ -318,6 +318,10 @@ container (page cache included). Details and all numbers: [model-lab/gpt-oss-120
   2.1-3.2 GHz instead of up to 4.0. Repasted summer 2026. `fan_boost_mode` 1 (overboost) is available:
   `echo 1 | sudo tee /sys/devices/platform/asus-nb-wmi/fan_boost_mode` (resets at boot); `asusctl profile` is not
   supported on this model.
+- **asusctl / ROG Control Center (asusd 6.5.0, from the Bazzite portal):** on the FX504GD only keyboard LEDs and the
+  battery limit work. No power profiles (no `platform_profile`), no fan curves, no `asus-armoury` firmware
+  attributes (that interface is for newer models). asusd owns the battery limit and reset it to 100 % at its first
+  start: set it with `asusctl battery limit 80` (persists; `systemd/battery-threshold.service` alone isn't enough).
 - **Undervolting: not possible.** BIOS FX504GD.322 (2021-08) is post-Plundervolt; Asus locks the voltage interface and
   the BIOS has no unlock. Secure Boot is off and lockdown is none, so tools would run, but writes are ignored. A BIOS
   downgrade is not worth the brick risk.
