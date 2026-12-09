@@ -20,6 +20,15 @@ RULE: NEVER edit moonlight-web's server/data.json while the container runs. It h
 
 ## Incidents
 
+### [2026-12-08] OpenCode printed the Notion token during Task 002 — FIXED
+SYMPTOM: the local model ran `cat ~/.config/secrets/notion.env`; the token landed in the OpenCode session (3 times).
+CAUSE:   secrets were only protected for the read tool; shell `cat` wasn't path-checked.
+IMPACT:  stayed on fx504: web-orch shows all requests served by local/local-deep, no failover, no checker calls.
+FIX:     opencode.jsonc rule 12: shell cat/head/tail/less/grep/sed/awk/strings/base64/... on ~/.config/secrets/*,
+         opencode/service.json and ~/.freellmapi_key -> deny (`source` still allowed). Checked with
+         `POST /api/session/{id}/permission`: deny. Live without a server restart.
+RULE:    don't add an overlapping "ask" rule for the same commands: when ask and deny both matched, ask won.
+
 ### [2026-12-08] Moonlight Web: audio but no video, then Sunshine crashed — SOLVED (workaround)
 SYMPTOM: Moonlight Web connects, no picture, "Terminating connection due to lack of video traffic" after 10 s; Sunshine
          logs "Fatal: Hang detected! Session failed to terminate" (exit 133), later restarts don't bind their ports.
