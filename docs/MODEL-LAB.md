@@ -322,9 +322,11 @@ container (page cache included). Details and all numbers: [model-lab/gpt-oss-120
   battery limit work. No power profiles (no `platform_profile`), no fan curves, no `asus-armoury` firmware
   attributes (that interface is for newer models). asusd owns the battery limit and reset it to 100 % at its first
   start: set it with `asusctl battery limit 80` (persists; `systemd/battery-threshold.service` alone isn't enough).
-- **Undervolting: not possible.** BIOS FX504GD.322 (2021-08) is post-Plundervolt; Asus locks the voltage interface and
-  the BIOS has no unlock. Secure Boot is off and lockdown is none, so tools would run, but writes are ignored. A BIOS
-  downgrade is not worth the brick risk.
+- **Undervolting: not possible (tested 2026-12-09).** `sudo python3 tools/uv.py read` shows the BIOS overclocking
+  lock set (MSR 0x194 bit 20) and every voltage plane at 0; `uv.py set -50` read back +0.0 mV (ignored). BIOS
+  FX504GD.322 (2021-08) is post-Plundervolt and has no unlock option; a BIOS downgrade is not worth the brick risk.
+- **Fans:** the only control Linux gets is `hwmon` `pwm1_enable` (2 = auto, 0 = full speed) plus `fan_boost_mode`;
+  `fan1_input` always reads 0 RPM on this model. No fan curves, so CoolerControl adds nothing.
 - **RAM:** 8 GiB (ChannelA) + 16 GiB (ChannelB), both at 2400 MT/s: 16 GiB dual-channel (flex mode), the last 8 GiB
   single-channel. The user keeps 8 GB free for the desktop; LLMs get the rest (~15 GB). No hardware purchases planned.
 - **Disks:** models on the SATA SSD (~430 MB/s, `/var/mnt/storage/models`); the NVMe (~91 GB free) is 3-4x faster to
