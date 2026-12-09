@@ -57,6 +57,10 @@ Also denied: printing secret files (`cat`/`head`/`grep`/... on `~/.config/secret
 `ADMIN-CREDENTIALS*` is denied too (a doer subagent read notion.env with it and the token went to a cloud model
 via web/auto, 2026-12-09). Using them (`source`, inside a script) is allowed. Added after the local model printed notion.env three times (2026-12-08/09).
 
+Host-level container access asks too (docker group = root-equivalent): `--privileged`, `-v /:`, system-path
+mounts, the docker socket, `--pid=host`, `--cap-add`, `--device`, `nsenter` (docker and podman). Full reach map:
+[BAZZITE.md](BAZZITE.md).
+
 Still denied: everything under `/var/mnt/storage/immich` (last rules, every agent); `find` at `/` or `/var`, and
 recursive `grep`/`du` over the data disk ask, because they walk the photo library. The desktop is driven only by the
 `desktop` agent. AGENTS.md adds: plan first (todo list), then act step by step; use secrets but never print them.
