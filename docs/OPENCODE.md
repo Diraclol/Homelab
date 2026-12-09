@@ -53,8 +53,9 @@ Full access by the user's choice (2026-12-08): `opencode.jsonc` allows everythin
   command and after `;`, a space or a quote, so `sudo rm` and `bash -c 'rm ...'` ask too.
 
 Also denied: printing secret files (`cat`/`head`/`grep`/... on `~/.config/secrets/*`, `service.json`,
-`ADMIN-CREDENTIALS*`, the FreeLLMAPI key) and the Notion token as a CLI argument. Using them (`source`, inside a
-script) is allowed. Added after the local model printed notion.env three times (2026-12-08/09).
+`ADMIN-CREDENTIALS*`, the FreeLLMAPI key) and the Notion token as a CLI argument; the read tool on `~/.config/secrets/*`, `service.json` and
+`ADMIN-CREDENTIALS*` is denied too (a doer subagent read notion.env with it and the token went to a cloud model
+via web/auto, 2026-12-09). Using them (`source`, inside a script) is allowed. Added after the local model printed notion.env three times (2026-12-08/09).
 
 Still denied: everything under `/var/mnt/storage/immich` (last rules, every agent); `find` at `/` or `/var`, and
 recursive `grep`/`du` over the data disk ask, because they walk the photo library. The desktop is driven only by the
