@@ -34,6 +34,12 @@ Risks: a wrong byte can stop the laptop from booting (recovery: open the bottom 
 reset); `AsusSetupBackup` may restore the old value; re-opens Plundervolt (SGX only). BIOS downgrade route rejected
 (needs Windows WinFlash, brick risk).
 
+## B4: btrfs snapshots of /var/home (user's call)
+
+/var/home is btrfs and snapper is off (`SNAPPER_CONFIGS=""`). `ujust configure-snapshots enable` sets up Bazzite's
+snapper timeline for it: cheap rollback for configs, repos and OpenCode state, on top of the nightly config backup
+(which lives on the same disk). Needs sudo; check the space it keeps (NVMe ~86 GB free) after a week.
+
 ## Other parked items
 
 - **moonlight-web v2.10.0 → v3.x**: optional (TV hardware decode above 720p); pairing is the fragile part, so it gets

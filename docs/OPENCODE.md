@@ -90,6 +90,9 @@ exposure) and points at skills for details:
 - **homarr**: board and apps through tRPC with an admin session, using `homarr-api` (`~/.local/bin`): `login`
   (reads `stacks/homarr/ADMIN-CREDENTIALS.txt` itself, prints nothing secret), `board`, `backup-board`, `get`, `post`. Backup first; `saveBoard` deletes omitted items; widget keys only via `customWidget.secretSet`; headless
   Chromium screenshot of the public board.
+- **bazzite-ujust**: Bazzite `ujust` recipes sorted into read-only (allowed), deleting/system-level (ask:
+  `clean-system`, `update`, `bios`, grub/kernel fixes, ssh/wol/tailscale, snapshots, `benchmark`, ...) and never
+  (`device-info`, `get-logs`: they upload system info and journals to a public pastebin; denied).
 - **fx504-expose-service** (same file in `~/.claude/skills`): Caddy route by in-place edit + Homarr tile.
 
 Container permissions: everything is allowed except deletes (`docker rm`, prunes, `compose down -v`) and anything
