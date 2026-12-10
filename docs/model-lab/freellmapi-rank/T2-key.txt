@@ -1,0 +1,7 @@
+T2 answer key (written before running models)
+A1: register transfers in one ASM state happen on the same clock edge using pre-edge values:
+    DISPLAY = "00000100" (pre-shift MASK), MASK = "00001000". Both values required.
+A2: the DUT's q <= d is only scheduled; signals update one delta cycle after the edge. The testbench
+    process resumes in the same delta as the clock edge, before q's update is applied, so it reads the old value.
+    Pass = explains scheduled signal update / delta cycle (not just "propagation delay"/"setup time").
+A3: one-hot: 5 flip-flops; minimal binary: ceil(log2 5) = 3. Both required.
