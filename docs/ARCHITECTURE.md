@@ -33,6 +33,7 @@ stays pinned. All state lives on the data disk.
 | `dockge.` | Dockge | `127.0.0.1:5001` |
 | `glances.` | Glances | `127.0.0.1:61208` |
 | `tv.` | Moonlight Web | `127.0.0.1:8080` |
+| `sparky.` | Sparky (personal lifting/bodyweight coach, own login) | `127.0.0.1:8097` |
 | `stream.` | Sunshine web UI | `127.0.0.1:47990` |
 | `status.` | Gatus uptime page | `127.0.0.1:8087` |
 | `ntfy.` | ntfy push alerts (LAN/tailnet clients only) | `127.0.0.1:8088` |

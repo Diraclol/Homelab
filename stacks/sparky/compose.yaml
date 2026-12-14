@@ -1,0 +1,16 @@
+# Sparky stack (copy to /var/mnt/storage/docker/stacks/sparky/compose.yaml). Secrets live in .env next to it.
+services:
+  sparky:
+    image: sparky:local
+    container_name: sparky
+    restart: unless-stopped
+    network_mode: host          # binds 127.0.0.1:8097 only; reaches web-orch (8095) and FreeLLMAPI (8082) on loopback
+    user: "1000:1000"
+    env_file: .env
+    environment:
+      - SPARKY_DATA=/data
+      - SPARKY_LLM_URL=http://127.0.0.1:8095/v1
+      - SPARKY_LLM_MODEL=web/main
+      - SPARKY_VISION_URL=http://127.0.0.1:8082/v1
+    volumes:
+      - /var/mnt/storage/sparky-data:/data

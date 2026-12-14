@@ -108,6 +108,11 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 		}
 	}
 
+	@sparky host sparky.fx504.duckdns.org
+	handle @sparky {
+		reverse_proxy 127.0.0.1:8097
+	}
+
 	handle {
 		redir https://home.fx504.duckdns.org{uri}
 	}
