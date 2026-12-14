@@ -26,6 +26,7 @@ services:
       - LLAMA_SWAP_WATCH_CONFIG=true     # edits to config.yaml apply without a container restart
     volumes:
       - /var/mnt/storage/models:/models:ro
+      - /var/home/jguy/models-nvme:/models-nvme:ro   # local-deep loads from the NVMe (cold load 26 s -> 9 s)
       - .:/config:ro   # whole stack dir (no secrets): editors that replace config.yaml still reach -watch-config
     tmpfs:
       - /tmp:size=64m
