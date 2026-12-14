@@ -46,6 +46,11 @@ it passes the OpenCode task test with no false claims ([TOOLCALL-TEST.md](TOOLCA
 **No automatic provider failover in OpenCode; web-orch does it.** Tiers are explicit in OpenCode; web-orch routes and
 fails over between local, Zen and FreeLLMAPI.
 
+**OpenCode stays on the host; a paid assistant drives it from the laptop.** When a paid ChatGPT/Codex plan is used,
+it runs on the laptop (ChatGPT desktop app) and reaches the host over SSH on the tailnet, delegating work with
+`opencode run` (which attaches to the running OpenCode server) or calling web-orch with its own key. The host keeps
+one agent stack, the paid model orchestrates, and free/local models do the volume work. Nothing new is exposed.
+
 ## Data
 
 **No photo backup.** Accepted risk, owner's decision. Agents never touch the Immich library.
