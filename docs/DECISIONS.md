@@ -53,3 +53,5 @@ fails over between local, Zen and FreeLLMAPI.
 **Credentials live in the password manager.** `.env` files on the host are runtime copies; nothing is committed.
 
 **Notion and NotebookLM for coursework, not self-hosted tools.** Schoolwork shouldn't live only on this box.
+
+- 2026-12-14: **Reverse proxy stays Caddy** (not nginx / Nginx Proxy Manager). The wildcard cert is Let's Encrypt via DuckDNS DNS-01 either way; Caddy keeps config in git (agent-managed via the fx504-expose-service skill), IP-based gating, forward_auth and HTTP/3. Public-access options are in [PUBLIC-ACCESS.md](PUBLIC-ACCESS.md) (on hold).
