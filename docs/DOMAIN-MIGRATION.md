@@ -34,3 +34,5 @@ git -C ~/homelab grep -l 'fx504.duckdns.org'
 OpenTunnel (https://opentunnel.xyz/) or Cloudflare Tunnel + Access, for **one** specific app, never the homelab as a
 whole. Never OpenCode, Immich admin, Files or Dockge. Strong auth in front, rate limiting, logging, and a
 note in STATE.md of what is public. No agent enables a tunnel or `opencode pair --remote` on its own.
+
+OpenTunnel was evaluated on 2026-12-14: see [OPENTUNNEL.md](OPENTUNNEL.md) (no custom domains on the hosted relay; Tailscale stays the default).
