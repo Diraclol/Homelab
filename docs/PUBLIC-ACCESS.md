@@ -39,3 +39,16 @@ lets internet traffic through.
 4. Caddy plugins: CrowdSec bouncer and rate limiting; alert on auth failures; update Immich and Caddy promptly.
 5. Future app API: second public hostname, per-device revocable tokens (stored hashed), rate and size limits, no
    localhost-trust logic.
+
+## Tailscale Funnel design (on hold, 2026-12-14)
+- Funnel opens chosen ports on one node only; the tailnet and every other service stay private. TLS ends on fx504;
+  the `fx504.<tailnet>.ts.net` name appears in certificate logs. No identity or auth for Funnel visitors: each app
+  must authenticate itself. Beta, with fixed bandwidth limits (large video uploads will be slow).
+- Max three apps per node: ports 443, 8443, 10000 on the one `ts.net` name. Immich needs a whole hostname:
+  `:443` → Immich, `:8443` → Sparky (own password), `:10000` spare (future tracking app API).
+- Point Funnel at a separate public-only Caddy site on its own loopback port that serves only those apps (rate
+  limits, upload size limits, CrowdSec), **never at the main Caddy**: Funnel traffic arrives from 127.0.0.1, which
+  the main Caddy would treat as local.
+- Immich login through OIDC (Pocket ID), password login off.
+- User steps when resumed: enable HTTPS certificates and a Funnel nodeAttr for fx504 only in the tailnet policy;
+  run `sudo tailscale set --operator=$USER` once.
