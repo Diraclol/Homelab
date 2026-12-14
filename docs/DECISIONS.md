@@ -43,6 +43,11 @@ and is denied the photo library outright. Measure before building.
 **Local models go through a probation before they get tools.** A model is trusted with unattended tool use only after
 it passes the OpenCode task test with no false claims ([TOOLCALL-TEST.md](TOOLCALL-TEST.md)).
 
+**web-orch is the connector, not a chat app (2026-12-14).** It gives homelab apps and agents one OpenAI-compatible
+endpoint and MCP server in front of local models, Zen and FreeLLMAPI, with per-app keys, failover, roles and receipts,
+and hands tasks to OpenCode. Its desktop app and chat-first UI are dropped: advice happens in a paid assistant on the
+laptop.
+
 **No automatic provider failover in OpenCode; web-orch does it.** Tiers are explicit in OpenCode; web-orch routes and
 fails over between local, Zen and FreeLLMAPI.
 
