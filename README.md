@@ -26,7 +26,7 @@ wildcard Let's Encrypt certificate, reachable from anywhere over Tailscale and f
 | `dockge` | Dockge | Compose stack UI |
 | `glances` | Glances | Host monitoring |
 | `gatus` | Gatus | Uptime checks for every route (`status.`), alerts to ntfy |
-| `ntfy` | ntfy | Alert hub (`ntfy.`): down/recovered alerts and backup failures, forwarded to the OpenCode phone session |
+| `ntfy` | ntfy | Alert hub (`ntfy.`): down/recovered alerts and backup failures, shown in the Homarr Alerts widget (dashboard only) |
 | `wud` | What's Up Docker | Shows which containers have newer images (watch only) |
 | `socket-proxy` | socket-proxy (wollomatic) | Read-only Docker API for Homarr and WUD; no host port |
 

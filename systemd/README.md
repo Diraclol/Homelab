@@ -40,7 +40,11 @@ systemctl --user daemon-reload && systemctl --user enable --now homelab-config-b
 
 User timers need lingering (`loginctl enable-linger`) to run without a login.
 
-## ntfy-to-opencode
+## ntfy-to-opencode (disabled 2026-12-14)
+
+Disabled: the phone channel was retired and alerts are dashboard-only (Gatus, Homarr). The unit and script are kept;
+re-enable with `systemctl --user enable --now ntfy-to-opencode`.
+
 
 `ntfy-to-opencode` + `ntfy-to-opencode.service` (user unit, `~/.local/bin/` and `~/.config/systemd/user/`): streams the
 `fx504-alerts` ntfy topic with the read-only Homarr token and posts every alert as a note in the OpenCode
