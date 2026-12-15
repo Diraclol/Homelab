@@ -67,3 +67,31 @@ snapper timeline for it: cheap rollback for configs, repos and OpenCode state, o
 NPM is nginx with a web GUI and per-site access lists. Reviewed against Caddy: it would mean rebuilding every route and
 the wildcard certificate, its settings live in a database instead of the git-tracked Caddyfile, and agents can't
 edit/review it as safely. The owner chose to stay with Caddy (DECISIONS). Revisit only if a GUI becomes important.
+
+## B6: Bazzite DX with GTX 1050 Pascal support (parked)
+
+DX was tested because it includes Docker in the OS image and removes the need
+for five layered Docker packages. The `45.20261207` DX deployment booted and
+kept the existing Docker data root, but its NVIDIA open kernel module
+(`620.85.02`) rejected the GTX 1050 because Pascal lacks the required GPU
+System Processor. Glances and llama-swap failed again on retry.
+`llamaswap-keeper` also stayed down because it depends on llama-swap, leaving
+17 of 20 containers running. The rollback to `bazzite-nvidia:stable` restored
+the GTX 1050 with driver `580.196.11`, all 20 containers, and Glances.
+
+Before reconsidering DX:
+
+- Verify that the exact candidate image and kernel ship a supported Pascal
+  driver. Check the [Bazzite GPU guidance](https://docs.bazzite.gg/General/FAQ/)
+  and the [DX Pascal issue](https://github.com/ublue-os/bazzite-dx/issues/150).
+  If no supported image is available, keep the working deployment.
+- With owner approval, keep the known-good rollback deployment available and
+  record a fresh baseline. After reboot, check `nvidia-smi` on the host and
+  inside llama-swap, confirm the Docker data root, and compare all 20 containers
+  and the allowed service routes. Verify Glances, llama-swap, and its keeper
+  explicitly. Skip the Immich route probe and leave its files, database, and API
+  alone.
+- Check Sunshine separately by verifying port `47990` and the Moonlight
+  discovery endpoint. After rollback, Sunshine hit its known startup hang,
+  which cleared after restarting the user service. If the candidate loses GPU
+  support or fails the health checks, return to the known-good deployment.
