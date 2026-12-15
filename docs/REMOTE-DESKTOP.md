@@ -93,14 +93,16 @@ tail -n 40 ~/.var/app/dev.lizardbyte.app.Sunshine/config/sunshine/sunshine.log
 **Windows client (mstsc):** KRdp runs in system-user mode (Linux login via PAM), where NLA isn't possible, so
 Windows never shows a password box. Save the login once on the client, then connect:
 `cmdkey /generic:TERMSRV/fx504 /user:jguy /pass` (type the Linux password), then `mstsc /v:fx504` (Tailscale
-MagicDNS name; the saved login is per name, so save it again if you connect by IP);
+MagicDNS name; the saved login is per name, so save it again if you connect by IP). At home without Tailscale:
+`cmdkey /generic:TERMSRV/192.168.4.38 /user:jguy /pass`, then `mstsc /v:192.168.4.38` (the certificate has no LAN
+name, so Windows warns about the name once);
 accept the self-signed certificate. Symptom without it: connects, then "session has ended" (0x3), and the fx504 log
 shows `pam_authenticate failure` then `PostConnect ... failed`. Source: KRdp README, Known Issues. (Verified 2026-12-08.)
 
 KRdp:
 ```bash
 systemctl --user is-active app-org.kde.krdpserver.service      # active
-ss -ltn | grep ':3389 '                                        # 100.126.33.49:3389
+ss -ltn | grep ':3389 '                                        # 0.0.0.0:3389
 journalctl --user -u app-org.kde.krdpserver.service -n 40 --no-pager
 systemctl --user restart app-org.kde.krdpserver.service        # safe, ~1 s
 ```
