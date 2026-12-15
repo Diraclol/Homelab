@@ -45,7 +45,7 @@ bypasses the proxy.
 
 Tailscale with a `/32` subnet route that advertises **only this host**, not the home network. Clients using the
 tailnet's DNS resolve the same names to the same private address and get the same certificate, so URLs are identical
-at home and away. RDP (KRdp) listens on the Tailscale address only. Details: [REMOTE-DESKTOP.md](REMOTE-DESKTOP.md).
+at home and away. RDP (KRdp) listens on the home LAN and Tailscale (not forwarded to the internet). Details: [REMOTE-DESKTOP.md](REMOTE-DESKTOP.md).
 
 ## Local LLMs
 

@@ -6,7 +6,7 @@ Two independent ways into the fx504 desktop. Use RDP to fix Sunshine when it bre
 |---|---|---|
 | Use it for | games, video, the TV, controllers | admin work, fallback |
 | Clients | Moonlight app; browser at `https://tv.fx504.duckdns.org` | Windows `mstsc`; Android "Windows App" (or aFreeRDP) |
-| Network | LAN and Tailscale | Tailscale only, `100.126.33.49:3389` |
+| Network | LAN and Tailscale | LAN `192.168.4.38:3389` and Tailscale `100.126.33.49:3389` |
 | Login | Moonlight pairing (PIN) | the Linux account and its password (PAM, NLA) |
 | Audio | yes (HDMI sink, so only when the TV is on) | no |
 | Encoder | Intel UHD 630 via VA-API (the GTX is left to the LLMs) | H.264 on the Intel iGPU, CPU codec as fallback |
@@ -55,7 +55,7 @@ Each account is its own Moonlight client and is paired separately.
 KDE's RDP server, user unit `app-org.kde.krdpserver.service` (enabled, starts with Plasma). Override
 `~/.config/systemd/user/app-org.kde.krdpserver.service.d/10-homelab.conf` (repo: `systemd/krdp-10-homelab.conf`):
 
-- `--address 100.126.33.49`: listens on the Tailscale address only (stock KRdp listens on all interfaces, and the
+- `--address 0.0.0.0` (since 2026-12-14, user's choice): home LAN and Tailscale; was Tailscale only (stock KRdp listens on all interfaces, and the
   LAN firewall zone allows high ports).
 - `Restart=on-failure`, `RestartSec=15s`, no start limit: retries until Tailscale is up after boot.
 - `PartOf=graphical-session.target`, `ConditionEnvironment=WAYLAND_DISPLAY`: never runs without a desktop.
