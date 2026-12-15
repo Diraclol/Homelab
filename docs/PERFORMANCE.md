@@ -35,6 +35,9 @@ Production kept as is (plus a 15 GiB `mem_limit` on llamaswap). In short (interl
 - Prompt batch size `-ub 512/1024/2048`: CPU+GPU MoE setups are very sensitive to it (gpt-oss-120b lab: big gain at 2048).
 - A K-quant instead of IQ3_XXS (IQ formats dequantize slowly on CPU), `--mlock`, `-np 2` for planner+doer.
 - Newer llama.cpp builds (MoE kernels keep improving).
+- **thermald test — DONE 2026-12-14, keep thermald ON.** 10-min local-deep generation each: on 7.96 tok/s, 86 °C avg / 90 max,
+  2.65 GHz, ~37.8k throttle events; off 8.48 tok/s (+6.5 %, 4 requests, within noise), 88 °C avg / 90 max, 2.56 GHz, ~50.3k
+  events. Both hit the same 90 °C hardware limit; the cooling is the limit, not thermald. Original plan:
 - **thermald test (needs sudo, morning):** `sudo systemctl stop thermald`, run a 10-minute generation, compare clocks,
   temperature and tok/s, then `sudo systemctl start thermald`. On some 8th-gen laptops thermald throttles before the
   hardware limit; others need it. Keep whichever is faster and stays under ~95 °C.
