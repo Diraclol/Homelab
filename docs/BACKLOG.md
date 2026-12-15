@@ -8,6 +8,11 @@ Plan and rules: [DOMAIN-MIGRATION.md](DOMAIN-MIGRATION.md). Short version: DNS h
 rebuilt with the matching DNS module, DNS stays private (LAN IP, DNS-only), both domains side by side while clients
 move, then DuckDNS is retired. Publishing a single app through a tunnel (maybe OpenTunnel) is a separate decision
 with its own checklist; no agent enables a tunnel on its own.
+Trade-off (reviewed 2026-12-14): not necessary today. For: own, portable names; no dependency on the free DuckDNS API
+for certificate renewals; cleaner base if one app is ever published. Against: ~$12-15/year and must be renewed (a
+lapse breaks everything at once); an afternoon of migration (Caddy DNS module, Immich app, bookmarks, Homarr, Gatus,
+Sparky/web-orch URLs, RDP/SSH names); no new features. Do it if DuckDNS renewals fail, an app goes public, or the owner
+wants the nicer names. If it happens: keep Caddy, swap only the DNS provider (Caddy + Cloudflare DNS).
 
 ## B2: phone messages and approvals without Tailscale
 
@@ -56,3 +61,9 @@ snapper timeline for it: cheap rollback for configs, repos and OpenCode state, o
 
 - Personal website → Cloudflare: `Diraclol/Diraclol.github.io` → `BACKLOG.md`.
 - web-orch public release: `Diraclol/Web` → `docs/PUBLIC-RELEASE.md`.
+
+## B5: Nginx Proxy Manager instead of Caddy (considered 2026-12-14, not planned)
+
+NPM is nginx with a web GUI and per-site access lists. Reviewed against Caddy: it would mean rebuilding every route and
+the wildcard certificate, its settings live in a database instead of the git-tracked Caddyfile, and agents can't
+edit/review it as safely. The owner chose to stay with Caddy (DECISIONS). Revisit only if a GUI becomes important.
