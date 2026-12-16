@@ -27,9 +27,7 @@ stays pinned. All state lives on the data disk.
 | `home.` | Homarr dashboard | `127.0.0.1:7575` |
 | `photos.` | Immich | `127.0.0.1:2283` |
 | `files.` | FileBrowser Quantum | `127.0.0.1:8086` |
-| `llm.` | FreeLLMAPI | `127.0.0.1:8082` |
-| `web.` | web-orch | `127.0.0.1:8095` |
-| `opencode.` | OpenCode server (LAN/tailnet clients only) | `127.0.0.1:4096` |
+| `omniroute.` | OmniRoute API + dashboard | `127.0.0.1:20128` (`20132` live view) |
 | `dockge.` | Dockge | `127.0.0.1:5001` |
 | `glances.` | Glances | `127.0.0.1:61208` |
 | `tv.` | Moonlight Web | `127.0.0.1:8080` |
@@ -50,9 +48,8 @@ at home and away. RDP (KRdp) listens on the home LAN and Tailscale (not forwarde
 ## Local LLMs
 
 `llamaswap` runs three llama.cpp slots on `127.0.0.1:8090`, one model on the GTX 1050 at a time
-([stacks/llamaswap](../stacks/llamaswap/README.md), [MODEL-LAB.md](MODEL-LAB.md)). FreeLLMAPI routes free cloud
-tiers. web-orch (Rust, separate repo `Diraclol/Web`) routes requests across local models, OpenCode Zen and
-FreeLLMAPI with failover. OpenCode runs as a user service: [OPENCODE.md](OPENCODE.md).
+([stacks/llamaswap](../stacks/llamaswap/README.md), [MODEL-LAB.md](MODEL-LAB.md)). OmniRoute (`omniroute.`, :20128)
+reached llama-swap through the shared llamaswap network for local models; its dashboard live view is on :20132.
 
 The Intel iGPU is reserved for video encoding (Sunshine, KRdp); Immich machine learning runs on the CPU.
 
@@ -70,7 +67,7 @@ Guests use a restricted account with browser auto-login; it is reachable only on
 | `duckdns-pin-lan.timer` | keeps the DuckDNS A record on the LAN IP |
 | `sunshine-healthcheck.timer` (user) | restarts Sunshine when its ports or API are dead, or after driver updates when idle |
 | `files-deny-hidden.timer` (user) | re-applies Files' deny rules for new dot-paths every minute |
-| `opencode-serve.service` (user) | OpenCode server on `127.0.0.1:4096` |
+| `opencode-serve.service` (user) | Retired 2026-12-16 (phase 11) — file kept in systemd/, server no longer runs |
 
 Copies and install notes: [systemd/](../systemd/README.md).
 

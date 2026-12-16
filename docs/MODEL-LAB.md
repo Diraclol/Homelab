@@ -177,7 +177,7 @@ Live stack: `/var/mnt/storage/docker/stacks/llamaswap/` (repo copy `~/homelab/st
 Image `ghcr.io/mostlygeek/llama-swap:unified-cuda` (llama-swap v279, bundled llama.cpp fb03848, CUDA 12.9 with native
 sm_61 kernels: no JIT, no cuda-cache). `runtime: nvidia`, `compute,utility`, uid 1000, caps dropped, models ro.
 Raw data: `lab/stage2-swap/` (`swaptest.py`, `results.jsonl`, `run.log`, `ttl-prod.log`, `config.test.yaml`).
-web-orch questions V1-V6 are answered in [LLAMA-SWAP-WEB-ORCH.md](LLAMA-SWAP-WEB-ORCH.md).
+web-orch questions V1-V6 are answered in [LLAMA-SWAP-WEB-ORCH.md](archive/LLAMA-SWAP-WEB-ORCH.md) (web-orch retired 2026-12-16).
 
 | id | model | flags (plus the common set) | role | idle unload |
 |---|---|---|---|---|

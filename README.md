@@ -1,7 +1,7 @@
 # Homelab
 
 Self-hosted services on one repurposed laptop (Asus TUF FX504: i5-8300H, 24 GB RAM, GTX 1050) running Bazzite, an
-immutable Fedora-based OS. 19 containers in 14 Docker Compose stacks, every service on its own HTTPS hostname with a
+immutable Fedora-based OS. 20 containers in 14 Docker Compose stacks, every service on its own HTTPS hostname with a
 wildcard Let's Encrypt certificate, reachable from anywhere over Tailscale and from nowhere else.
 
 ![Homarr Dashboard](docs/img/homelab-dashboard.jpg)
@@ -9,7 +9,7 @@ wildcard Let's Encrypt certificate, reachable from anywhere over Tailscale and f
 ![Immich Photos](docs/img/homelab-immich.jpg)
 ![Moonlight Streaming](docs/img/homelab-moonlight.jpg)
 ![Files](docs/img/homelab-files.jpg)
-![web-orch](docs/img/homelab-weborch.jpg)
+![OmniRoute](docs/img/homelab-omniroute.jpg)
 
 ## What runs
 
@@ -20,8 +20,8 @@ wildcard Let's Encrypt certificate, reachable from anywhere over Tailscale and f
 | `immich` | Immich + Postgres + Valkey + ML | Photo library |
 | `files` | FileBrowser Quantum | File manager with indexed search |
 | `llamaswap` | llama-swap + llama.cpp (CUDA) | Three local LLMs, one loaded on the GPU at a time |
-| `freellmapi` | FreeLLMAPI | Gateway to free-tier cloud LLMs |
-| `web-orch` | web-orch (Rust) | LLM orchestrator: routes across local and cloud models with failover |
+| `omniroute` | OmniRoute + Redis | LLM routing: local models (llama-swap) via its `/v1` API; proxy and dashboard at `omniroute.` (:20128/20132) |
+| `sparky` | Sparky | Personal lifting/bodyweight coach at `sparky.` |
 | `moonlight-web` | Moonlight Web + Sunshine | Game and desktop streaming to a browser or the TV |
 | `dockge` | Dockge | Compose stack UI |
 | `glances` | Glances | Host monitoring |
@@ -30,8 +30,7 @@ wildcard Let's Encrypt certificate, reachable from anywhere over Tailscale and f
 | `wud` | What's Up Docker | Shows which containers have newer images (watch only) |
 | `socket-proxy` | socket-proxy (wollomatic) | Read-only Docker API for Homarr and WUD; no host port |
 
-Also on the host: a nightly config + database backup to the NVMe ([RECOVERY](docs/RECOVERY.md#config-backup)), OpenCode (AI coding agent, user service, phone approvals; default model the local Qwen3.6-35B) and
-KRdp (Windows Remote Desktop over Tailscale).
+Also on the host: a nightly config + database backup to the NVMe ([RECOVERY](docs/RECOVERY.md#config-backup)) and KRdp (Windows Remote Desktop over Tailscale).
 
 ## Design
 
@@ -51,7 +50,7 @@ and away. Every container port binds to loopback; only Caddy reaches them. No po
 | [RECOVERY](docs/RECOVERY.md) | Quick checks, known non-problems, disaster recovery |
 | [UPDATES](docs/UPDATES.md) | How to update safely and roll back |
 | [BACKLOG](docs/BACKLOG.md) | Parked work |
-| [REMOTE-DESKTOP](docs/REMOTE-DESKTOP.md), [FILES-QUANTUM](docs/FILES-QUANTUM.md), [OPENCODE](docs/OPENCODE.md), [DESKTOP-CONTROL](docs/DESKTOP-CONTROL.md), [MODEL-LAB](docs/MODEL-LAB.md) | Service guides |
+| [REMOTE-DESKTOP](docs/REMOTE-DESKTOP.md), [FILES-QUANTUM](docs/FILES-QUANTUM.md), [MODEL-LAB](docs/MODEL-LAB.md) | Service guides |
 | [archive/](docs/archive/README.md) | Dated audits, runbooks and evaluations |
 
 ## Highlights from the incident log

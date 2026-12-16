@@ -24,9 +24,9 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:7575/boards/home   # 2
 
 | Section | Widgets |
 |---|---|
-| Homelab | Clock, Weather (Ottawa), System resources (Glances), app tiles: Dockge, Immich, web-orch, FreeLLMAPI, Sunshine, Files, Moonlight Web, Glances, OpenCode |
+| Homelab | Clock, Weather (Ottawa), System resources (Glances), app tiles: Dockge, Immich, Sparky, OmniRoute, Sunshine, Files, Moonlight Web, Glances |
 | Status (sidebar) | Health (CPU load + temp, NVMe and SATA disks), Releases (8 tracked projects), Image updates (What's Up Docker), Alerts (ntfy, Gatus down/up) |
-| Models & repos | web-orch status (custom widget → `/api/widget`), Local models (custom widget → web-orch `/api/local/slots`), Repos & links |
+| Models & repos | Repos & links (web-orch/FreeLLMAPI/OpenCode widgets removed 2026-12-16 phase 11; OmniRoute route at https://omniroute.fx504.duckdns.org) |
 | Containers | Containers (admin only, actions hidden), CPU trend (Glances graph) |
 | Notes | Notes (full width) |
 
@@ -41,6 +41,4 @@ Look: One Dark Pro colours, dragon wallpaper (`/var/mnt/storage/docker/stacks/ho
 
 ## Needs credentials (not set up)
 
-A web-orch v1-only key so the Assistant
-can route through web-orch; a non-admin Homarr user for daily use; optional iCal URL (Calendar) and GitHub token
-(higher Releases rate limit).
+A non-admin Homarr user for daily use; optional iCal URL (Calendar) and GitHub token (higher Releases rate limit).

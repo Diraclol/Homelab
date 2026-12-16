@@ -15,7 +15,7 @@ After changing a live stack, mirror it into `stacks/` and add one line to the ch
 
 ## Services
 
-19 containers in 14 Compose stacks, plus OpenCode as a user service.
+20 containers in 14 Compose stacks.
 
 | Stack | Image | URL |
 |---|---|---|
@@ -23,9 +23,9 @@ After changing a live stack, mirror it into `stacks/` and add one line to the ch
 | homarr | `homarr:v2.16.0` | `home.` |
 | immich | server + ML `v3.4.2`, Postgres 14 (VectorChord), Valkey 9 | `photos.` |
 | files | `gtstef/filebrowser:2.1.0-stable` | `files.` |
-| freellmapi | `freellmapi:v0.16.70` | `llm.` |
-| web-orch | `web-orch:local` (built from `Diraclol/Web`) | `web.` |
 | llamaswap | `llama-swap:unified-cuda` + keeper | `127.0.0.1:8090` (no route) |
+| omniroute | `cheaperinference/omniroute:3.8.55@sha256:9232...` + `redis:8.6.5-alpine` | `omniroute.` (`127.0.0.1:20128/20132`) |
+| sparky | `sparky:local` (built from `Diraclol/Sparky`) | `sparky.` (`127.0.0.1:8097`) |
 | dockge | `louislam/dockge:1` | `dockge.` |
 | glances | `glances:ubuntu-4.5.10-full` | `glances.` |
 | moonlight-web | `moonlight-web-stream:v2.10.0` | `tv.` |
@@ -34,8 +34,7 @@ After changing a live stack, mirror it into `stacks/` and add one line to the ch
 | wud | `getwud/wud:9.10.1` (watch only, 256 MB cap) | no route (Homarr reaches `wud:3000`) |
 | socket-proxy | `wollomatic/socket-proxy:1.14.0` ×2 (GET-only, 32 MB cap each) | internal networks only |
 
-Outside Docker: Sunshine (flatpak, `stream.`), KRdp (Tailscale only), OpenCode server
-(`opencode.`, [OPENCODE.md](OPENCODE.md)). `stacks/llamacpp` is stopped and kept as the rollback for llamaswap.
+Outside Docker: Sunshine (flatpak, `stream.`), KRdp (Tailscale only). `stacks/llamacpp` is stopped and kept as the rollback for llamaswap.
 
 Local LLM slots on llamaswap: `local` (Qwen3.5-4B, resident), `local-fast` (MiniCPM5-2B), `local-deep`
 (Qwen3.6-35B-A3B, on demand). See [MODEL-LAB.md](MODEL-LAB.md).
@@ -70,7 +69,7 @@ One line per change, oldest first. Details live in the linked docs or the git hi
 | 2026-12-08 | OpenCode ask-permission policy applied; `opencode-serve.service` enabled |
 | 2026-12-08 | llama-swap with three local slots replaces the single llama.cpp server |
 | 2026-12-08 | Homarr v2.16.0 is the dashboard at `home.` |
-| 2026-12-08 | web-orch: draggable agent graph, then the local dispatcher in suggest mode ([LLAMA-SWAP-WEB-ORCH.md](LLAMA-SWAP-WEB-ORCH.md)); earlier images kept as `web-orch:pre-*` for rollback |
+| 2026-12-08 | web-orch: draggable agent graph, then the local dispatcher in suggest mode ([LLAMA-SWAP-WEB-ORCH.md](archive/LLAMA-SWAP-WEB-ORCH.md)); earlier images kept as `web-orch:pre-*` for rollback |
 | 2026-12-08 | Docs shortened; dated write-ups moved to `docs/archive/` |
 | 2026-12-08 | Homarr reads Docker through a GET-only socket proxy (raw socket removed); Gatus uptime checks (`status.`), What's Up Docker (watch only), Containers, Uptime, CPU trend and Image updates widgets |
 | 2026-12-08 | Cockpit removed (unit disabled, route gone); `local-deep` at 64k context is OpenCode's default model; gpt-oss-120b SSD test done and the model deleted; KRdp works from Windows with saved credentials |
@@ -84,3 +83,4 @@ One line per change, oldest first. Details live in the linked docs or the git hi
 | 2026-12-09 | Tuning lab for `local-deep` (threads, quants, batch size, mlock, -np 2, newer builds, NVMe): production unchanged, llamaswap capped at 15 GiB (`mem_limit`); UD-IQ3_S failed the exam 25/30 ([MODEL-LAB.md](MODEL-LAB.md#tuning-lab-2026-12-09)) |
 | 2026-12-14 | Sparky deployed (`sparky.`, stack `sparky`, private repo Diraclol/Sparky): lift and bodyweight analytics, plan with specialization blocks, coach via web-orch (own `sparky` key, chat scope only) with a knowledge base of 5,230 verified claims; data in `/var/mnt/storage/sparky-data` (in the nightly backup, photos excluded). Reverse proxy stays Caddy; public access options on hold ([PUBLIC-ACCESS.md](PUBLIC-ACCESS.md)) |
 | 2026-12-16 | Phase 11: retired Web-Orch (`web.`), FreeLLMAPI (`llm.`) and OpenCode (`opencode.`); replaced by OmniRoute (`omniroute.`), Claude Code and T3. Caddy routes + Gatus endpoints removed; archives in `/var/mnt/storage/archive/2026-12-16-phase11/` |
+| 2026-12-16 | Dashboard: removed web-orch/FreeLLMAPI/OpenCode widgets, added OmniRoute tile; repo/docs/pictures updated to match (this cleanup) |

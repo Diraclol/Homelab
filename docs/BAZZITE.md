@@ -21,7 +21,7 @@ new deployment and the old one stays bootable.
 
 ## What OpenCode and web-orch can reach
 - **OpenCode** (user service, runs as `jguy`, groups `wheel` + `docker`): anything the user can do, filtered by the
-  permission rules in `opencode.jsonc` ([OPENCODE.md](OPENCODE.md)): full file access in /var/home and the data
+  permission rules in `opencode.jsonc` ([OPENCODE.md](archive/OPENCODE-README.md)): full file access in /var/home and the data
   disk, docker, user units, flatpak/brew installs, git push, Notion. Asks for: kernel/system-level commands (sudo,
   rpm-ostree, kernel modules, disks, firewall, system units, power), deletes, host-level container access, and the
   system-changing `ujust` recipes. Denied: the photo library, printing or reading secret files, `ujust`

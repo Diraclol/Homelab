@@ -11,7 +11,8 @@ Copies of the host's units. System units live in `/etc/systemd/system/`, user un
 | `sunshine-healthcheck.sh` + `.service` + `.timer` | user | every minute: (re)starts Sunshine when its ports or API are dead, and when idle after fatal encoder errors or flatpak driver updates. See `docs/REMOTE-DESKTOP.md` |
 | `krdp-10-homelab.conf` | user drop-in | `app-org.kde.krdpserver.service.d/10-homelab.conf`: KRdp on the Tailscale IP only |
 | `files-deny-hidden.service` + `.timer` | user | every minute: re-applies FileBrowser Quantum's deny rules for new dot-paths |
-| `opencode-serve.service` | user | OpenCode server on `127.0.0.1:4096` (port pinned in `~/.config/opencode/service.json`). See `docs/OPENCODE.md` |
+| `opencode-serve.service` | user | Retired 2026-12-16 (phase 11) — file kept in systemd/, server no longer runs |
+| `ntfy-to-opencode` | user | Retired 2026-12-14 — phone-channel forwarding disabled; file kept |
 | `homelab-config-backup.py` + `.service` + `.timer` | user | nightly 03:30: configs + consistent SQLite snapshots to `~/backups/homelab-configs/` (keep 7); failures go to ntfy. See `docs/RECOVERY.md` |
 
 ## Install

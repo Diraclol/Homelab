@@ -1,7 +1,7 @@
 # Model lab 2: hard digital-design tasks (2026-12-11)
 
 Why: the CEG 3155 lab test (2026-12-09/10) failed labs 1-4 with MAIN on Nemotron 3 Ultra. The earlier ranking
-([FREELLMAPI-RANKING.md](FREELLMAPI-RANKING.md)) scored the top seven models all 9/9, so it could not tell them apart.
+([FREELLMAPI-RANKING.md](archive/FREELLMAPI-RANKING.md)) scored the top seven models all 9/9, so it could not tell them apart.
 This lab uses harder tasks taken from what the lab test actually got wrong, graded by simulation.
 
 ## Method

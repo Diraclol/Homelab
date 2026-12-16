@@ -17,7 +17,7 @@ After `local-fast` / `local-deep` unload on their idle ttl, the `keeper` service
 Files: `compose.yaml`, `config.yaml` (models, ttl, preload), `keeper.sh`, `cutover.sh`, `rollback.sh`.
 Measurements and the verification of llama-swap behaviour: `~/homelab/docs/MODEL-LAB.md` (section "Three slots:
 llama-swap on 8090"), raw data in `stacks/llamacpp/lab/stage2-swap/`; web-orch questions V1-V6 in
-`~/homelab/docs/LLAMA-SWAP-WEB-ORCH.md`.
+`~/homelab/docs/archive/LLAMA-SWAP-WEB-ORCH.md` (web-orch retired 2026-12-16).
 
 ## Clients
 - OpenAI-compatible: `http://127.0.0.1:8090/v1`, model `local` (unchanged for OpenCode `local/local`, web-orch,
