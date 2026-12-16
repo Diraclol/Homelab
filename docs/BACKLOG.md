@@ -95,3 +95,21 @@ Before reconsidering DX:
   discovery endpoint. After rollback, Sunshine hit its known startup hang,
   which cleared after restarting the user service. If the candidate loses GPU
   support or fails the health checks, return to the known-good deployment.
+
+## B7: Immich remote access without a VPN (medium priority, research first)
+
+Goal: Immich usable like a normal cloud photo service: automatic backups including large videos, browsing,
+original downloads, sharing, from the ThinkPad and phone on any network, without connecting Tailscale first.
+Free or cheap, secure, low-maintenance, ideally no inbound router ports. Candidates to compare:
+- Pangolin Cloud
+- Cloudflare Tunnel plus local direct access (100 MB upload limit)
+- Direct Caddy HTTPS
+- Self-hosted Pangolin or a VPS proxy
+- OpenTunnel
+- Tailscale Funnel
+- Immich Public Proxy as a sharing add-on
+
+Full brief (discovery, candidates, security rules, 18 validation tests, decision matrix):
+[IMMICH-REMOTE-ACCESS.md](IMMICH-REMOTE-ACCESS.md). Starts after T3 Code + T3 Connect run on the homelab; the
+homelab agent does the research with no access to photos, media or the database. Until the owner decides, the
+"never expose Immich" rule in PUBLIC-ACCESS.md stays.
