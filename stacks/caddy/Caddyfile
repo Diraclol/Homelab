@@ -59,7 +59,8 @@ fx504.duckdns.org, *.fx504.duckdns.org {
 	# OmniRoute dashboard (stacks/omniroute; replaced llm.* / FreeLLMAPI). LAN/tailnet/loopback clients only.
 	@omniroute {
 		host omniroute.fx504.duckdns.org
-		remote_ip 127.0.0.0/8 ::1 192.168.4.0/22 100.64.0.0/10 fd7a:115c:a1e0::/48
+		# 172.23.0.0/16 = homarr_default (Homarr AI assistant uses OmniRoute /v1)
+		remote_ip 127.0.0.0/8 ::1 192.168.4.0/22 100.64.0.0/10 fd7a:115c:a1e0::/48 172.23.0.0/16
 	}
 	handle @omniroute {
 		reverse_proxy 127.0.0.1:20128
