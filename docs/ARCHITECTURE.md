@@ -80,3 +80,10 @@ Copies and install notes: [systemd/](../systemd/README.md).
   ([DOMAIN-MIGRATION.md](DOMAIN-MIGRATION.md)).
 - No VLANs: the router isn't mine. Loopback binding and the firewall are the interim controls.
 - No photo backup (accepted risk, owner's decision).
+
+## Retired services (2026-12-16)
+
+Web-Orch (`web.`, :8095), FreeLLMAPI (`llm.`, :8082) and OpenCode (`opencode.`, :4096) were retired. LLM routing
+is now handled by OmniRoute (`omniroute.`, :20128) plus Claude Code and T3. Stack dirs left in place with a
+`RETIRED.md` marker; full archives (stack dirs, opencode config + data) in
+`/var/mnt/storage/archive/2026-12-16-phase11/`. No `rm`, no `down -v`, no image or volume removal.

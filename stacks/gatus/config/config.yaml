@@ -53,21 +53,9 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
       - "[RESPONSE_TIME] < 5000"
-  - name: web-orch
-    <<: *route
-    url: https://web.fx504.duckdns.org/
-    conditions:
-      - "[STATUS] == 200"
-      - "[RESPONSE_TIME] < 5000"
   - name: Files
     <<: *route
     url: https://files.fx504.duckdns.org/
-    conditions:
-      - "[STATUS] == 200"
-      - "[RESPONSE_TIME] < 5000"
-  - name: OpenCode
-    <<: *route
-    url: https://opencode.fx504.duckdns.org/
     conditions:
       - "[STATUS] == 200"
       - "[RESPONSE_TIME] < 5000"
@@ -95,9 +83,9 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
       - "[RESPONSE_TIME] < 5000"
-  - name: LLM (FreeLLMAPI)
+  - name: OmniRoute
     <<: *route
-    url: https://llm.fx504.duckdns.org/
+    url: https://omniroute.fx504.duckdns.org/api/monitoring/health
     conditions:
       - "[STATUS] == 200"
       - "[RESPONSE_TIME] < 5000"
@@ -127,14 +115,3 @@ endpoints:
       - "[STATUS] == 200"
       - "[BODY] == OK"
 
-  - name: web-orch /healthz
-    group: Health
-    url: http://127.0.0.1:8095/healthz
-    interval: 60s
-    client:
-      timeout: 5s
-    alerts:
-      - type: ntfy
-    conditions:
-      - "[STATUS] == 200"
-      - "[BODY].status == ok"
