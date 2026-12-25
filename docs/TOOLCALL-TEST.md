@@ -1,5 +1,8 @@
 # Local model probation — tool-calling test
 
+> The runner (OpenCode) and the `freellmapi` container in task 2 were retired on 2026-12-16. The tasks and pass bar still
+> hold; a new run needs a different harness.
+
 The local model (tier 1) stays on probation until it passes this test. Run each task in a fresh
 `opencode run -m local/local "<task>"` from `~/homelab`, three times each, and check the result
 yourself (not the model's claim). The scratch dir is `/tmp/tct` (recreate it before each run).

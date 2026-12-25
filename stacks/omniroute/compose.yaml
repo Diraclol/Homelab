@@ -1,4 +1,4 @@
-# OmniRoute (phase 5), side by side with FreeLLMAPI. Loopback only.
+# OmniRoute: one /v1 API in front of local and hosted models. Loopback only; Caddy serves omniroute.
 # Based on upstream docker-compose.selfhost.yml @ v3.8.55, pinned and hardened.
 # Secrets live in .env (env_file) — never committed. Copy .env.example to .env,
 # then run init-env.sh (once, as jguy, no sudo) to generate it.

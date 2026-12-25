@@ -9,7 +9,7 @@ new deployment and the old one stays bootable.
 |---|---|
 | rpm-ostree / bootc | OS image + layering. Layered: `docker-ce`, `docker-ce-cli`, `containerd.io`, buildx and compose plugins. Deployments: 45.20261207 (booted), 45.20261105 (pinned), 44.20260721 (pinned). |
 | uupd | automatic OS + flatpak + container updates (~04:00); manual `ujust update`. Procedure: [UPDATES.md](UPDATES.md). |
-| ujust | 122 recipes; sorted for agents in the OpenCode skill `bazzite-ujust` (read-only / ask / never). |
+| ujust | 122 recipes; sorted for agents in the `bazzite-ujust` skill (read-only / ask / never). |
 | Homebrew | user-space CLI tools (`/home/linuxbrew`), e.g. `gh`, `asusctl` lives in the image. |
 | Flatpak | desktop apps; Sunshine runs as a flatpak user service. |
 | distrobox / podman | available, unused: mutable Fedora/Ubuntu boxes if a tool won't install otherwise. |
@@ -19,25 +19,18 @@ new deployment and the old one stays bootable.
 | thermald | active. |
 | logind + PowerDevil | lid switch ignored (logind `lid.conf` + KDE), no auto-suspend on AC or battery: server-ready. |
 
-## What OpenCode and web-orch can reach
-- **OpenCode** (user service, runs as `jguy`, groups `wheel` + `docker`): anything the user can do, filtered by the
-  permission rules in `opencode.jsonc` ([OPENCODE.md](archive/OPENCODE-README.md)): full file access in /var/home and the data
-  disk, docker, user units, flatpak/brew installs, git push, Notion. Asks for: kernel/system-level commands (sudo,
-  rpm-ostree, kernel modules, disks, firewall, system units, power), deletes, host-level container access, and the
-  system-changing `ujust` recipes. Denied: the photo library, printing or reading secret files, `ujust`
-  pastebin uploads.
-  - **docker group = root-equivalent**: `docker run -v /:/host ...` could change the OS without sudo. Since
-    2026-12-09 `--privileged`, `-v /:`, `/etc /usr /boot /sys /dev /proc` mounts, the docker socket, `--pid=host`,
-    `--cap-add`, `--device`, `nsenter` ask (docker and podman). Limits: compose files and scripts aren't parsed by
-    the rules; review a compose file before `up` when it adds privileged/host mounts.
-  - `sudo` can't be answered by an agent (no password), so sudo steps always come back to the user.
-  - rpm-ostree polkit lets **active local desktop sessions** of `wheel` users upgrade/install/rollback without a
-    password; the OpenCode service is not such a session, and `rpm-ostree *` asks anyway.
-- **web-orch** (container, uid 1000, host network, 256 MB, no docker socket, config read-only, OpenCode config and
-  state read-only): its own data only. Its real reach is through OpenCode: it can start up to 3 OpenCode sessions
-  (provider `opencode`, directory ~/Workspace), and those run under OpenCode's rules above. Chat through web-orch
-  uses the `web-chat` agent (deny-all session rules).
-- Neither can: change firmware/BIOS settings (needs a boot-time EFI shell), answer sudo, or see the photo library.
+## What an agent on this host can reach
+
+Agents run as the normal user, so they can do what that user can. Points that are easy to miss:
+
+- **docker group = root-equivalent.** `docker run -v /:/host ...` can change the OS without sudo. Review a compose file
+  before `up` when it adds privileged mode, host mounts or the Docker socket.
+- rpm-ostree polkit lets **active local desktop sessions** of `wheel` users upgrade, install or roll back without a
+  password.
+- Firmware and BIOS settings are out of reach (they need a boot-time EFI shell).
+- The photo library is off limits by rule, not by file permissions.
+
+The per-tool permission rules written for OpenCode are in [archive/OPENCODE-README.md](archive/OPENCODE-README.md).
 
 ## Options (user's call; none applied)
 - **Rebase to `bazzite-dx-nvidia`** (developer edition, Docker built in): drops the 5 layered docker packages, so

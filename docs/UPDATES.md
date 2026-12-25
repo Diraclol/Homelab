@@ -13,7 +13,7 @@ the December 2026 round is [archive/UPDATE-RUNBOOK-2026-12.md](archive/UPDATE-RU
 
 ## Order
 
-1. **Prepare**: a quiet window (no stream, no lab run, no active OpenCode session). Record
+1. **Prepare**: a quiet window (no stream, no lab run, no active agent session). Record
    `docker ps --format '{{.Names}}\t{{.Image}}'` and tag the running images for rollback, e.g.
    `docker tag caddy-duckdns:local caddy-duckdns:rollback-<old>` (tags survive `docker image prune`).
 2. **OS**: pin the known-good deployment (`sudo ostree admin pin <index>`), reboot into the staged image, verify.
@@ -35,14 +35,14 @@ the December 2026 round is [archive/UPDATE-RUNBOOK-2026-12.md](archive/UPDATE-RU
 rpm-ostree status; uname -r; systemctl --failed; systemctl --user --failed
 nvidia-smi                                   # driver loaded
 docker ps                                    # every container Up / healthy
-for h in home photos dockge glances llm files tv stream opencode web; do
+for h in home photos files omniroute sparky dockge glances tv stream status ntfy; do
   curl -s -o /dev/null -w "$h %{http_code}\n" --resolve $h.fx504.duckdns.org:443:192.168.4.38 https://$h.fx504.duckdns.org
 done                                         # 200/30x (stream: 401 login), never 000 or 502
 dig +short @ns1.duckdns.org fx504.duckdns.org A      # 192.168.4.38
-systemctl --user list-timers                 # sunshine-healthcheck, files-deny-hidden
+systemctl --user list-timers                 # sunshine-healthcheck, files-deny-hidden, homelab-config-backup
 tailscale status
 ```
-Then open `tv.` and start a stream, and check the Immich timeline.
+`tools/post-reboot-check.sh` runs most of this in one go. Then open `tv.` and start a stream, and check the Immich timeline.
 
 ## Rollback
 

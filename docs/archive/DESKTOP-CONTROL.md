@@ -1,5 +1,7 @@
 # Desktop control for OpenCode (kwin-mcp)
 
+> Retired with OpenCode on 2026-12-16. Kept as history.
+
 OpenCode can see the live KDE Plasma 6 Wayland desktop and, when no CLI or API path exists, click, type and scroll in
 it. It does this through [kwin-mcp](https://github.com/isac322/kwin-mcp) 0.12.0 (MIT), registered in OpenCode as MCP
 server `desktop`. Only the `desktop` agent may use it.

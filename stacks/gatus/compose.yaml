@@ -1,6 +1,6 @@
 name: gatus
 # Gatus uptime checks for the fx504 routes (config-as-code: ./config/config.yaml, mounted read-only).
-# Host networking so checks go through Caddy from the LAN IP (the opencode route only admits
+# Host networking so checks go through Caddy from the LAN IP (the omniroute and ntfy routes only admit
 # LAN/tailnet/loopback clients) and can reach loopback-only health endpoints; the web UI listens
 # on 127.0.0.1:8087 only (web.address in the config). Caddy: status.fx504.duckdns.org.
 # Hardened: non-root, read-only rootfs, no capabilities, no Docker socket.

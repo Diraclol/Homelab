@@ -1,4 +1,4 @@
-# Local LLMs for OpenCode, web-orch and Homepage: llama-swap on 127.0.0.1:8090 (OpenAI-compatible /v1).
+# Local LLMs for OmniRoute and anything on the host: llama-swap on 127.0.0.1:8090 (OpenAI-compatible /v1).
 # Three slots ("local", "local-fast", "local-deep"); models, flags and reasons are in config.yaml.
 # Replaces stacks/llamacpp, which is kept unchanged for rollback: ./rollback.sh (see README.md).
 #

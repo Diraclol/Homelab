@@ -1,5 +1,7 @@
 # Task 002 — Rebuild and improve the Notion Coursework Tracker (second job for web-orch + OpenCode)
 
+> Shelved. Written for web-orch and OpenCode, both retired 2026-12-16. The brief below is the original.
+
 **Owner:** OpenCode (build agent), routed through web-orch (`web/auto`); `/sidequest` for parallel analysis.
 **Status:** READY — starts when the local-deep web-orch probation is recorded (2026-12-08). Task 001 is done.
 **Goal:** read the Notion "Coursework Tracker", duplicate it, and see whether it can be made better — without ever touching the original.

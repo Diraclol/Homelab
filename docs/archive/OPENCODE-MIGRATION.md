@@ -34,7 +34,7 @@ Sunshine and KRdp encode on the Intel iGPU through VAAPI, not the GTX. The iGPU 
 - `~/.config/opencode/commands/sidequest.md`: `/sidequest <task>` runs a task in a background subagent while the main session continues.
 - Skills ported to `~/.config/opencode/skills/`: `bazzite-doctor`, `fx504-expose-service` (rewritten for on-box use).
 - `OPENCODE_DISABLE_CLAUDE_CODE=1` so OpenCode only loads its own skills and rules from `~/.config/opencode/` (the variable name is OpenCode's).
-- Desktop control: a dedicated `desktop` agent (kwin-mcp, KDE Plasma 6 Wayland) can see and drive the desktop; all other agents are denied — see [DESKTOP-CONTROL.md](../DESKTOP-CONTROL.md).
+- Desktop control: a dedicated `desktop` agent (kwin-mcp, KDE Plasma 6 Wayland) can see and drive the desktop; all other agents are denied — see [DESKTOP-CONTROL.md](DESKTOP-CONTROL.md).
 - `opencode serve` provides a web UI. It could replace Hermes WebUI behind Caddy later (not done).
 
 ## Next steps, in order, each reversible

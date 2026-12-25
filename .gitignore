@@ -33,3 +33,6 @@ model-cache/
 
 # Ignore Notion update script
 update_notion_ceg3155.py
+
+# ---- python ----
+__pycache__/

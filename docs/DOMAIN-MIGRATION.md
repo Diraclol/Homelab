@@ -19,20 +19,20 @@
 3. `A *.<domain>` (or `*.home.<domain>`) → `192.168.4.38`, DNS-only. Replace the DuckDNS pin timer with a static
    DHCP lease or a Cloudflare updater.
 4. Add a second Caddyfile site block with the same routes; validate; reload; test every route with `curl --resolve`.
-5. Update clients: Immich app, OpenCode phone pairing (`opencode pair --url https://opencode.<domain>`), web-orch
-   route and the desktop app's federation URL, Moonlight and browser bookmarks, Homarr tiles, Files.
+5. Update clients: Immich app, OmniRoute clients (base URL), Sparky, Gatus endpoints, Moonlight and browser
+   bookmarks, Homarr tiles, Files.
 6. After a quiet week: remove the DuckDNS site block, pin timer and token.
 
 Regenerate the list of references first:
 ```bash
-grep -rIl 'fx504\.duckdns\.org' ~/.config/opencode /var/mnt/storage/docker/stacks --exclude-dir=data --exclude-dir='_archive_*'
+grep -rIl 'fx504\.duckdns\.org' ~/.claude /var/mnt/storage/docker/stacks --exclude-dir=data --exclude-dir='_archive_*'
 git -C ~/homelab grep -l 'fx504.duckdns.org'
 ```
 
 ## Maybe later: one public app through a tunnel
 
 OpenTunnel (https://opentunnel.xyz/) or Cloudflare Tunnel + Access, for **one** specific app, never the homelab as a
-whole. Never OpenCode, Immich admin, Files or Dockge. Strong auth in front, rate limiting, logging, and a
-note in STATE.md of what is public. No agent enables a tunnel or `opencode pair --remote` on its own.
+whole. Never OmniRoute, Immich admin, Files or Dockge. Strong auth in front, rate limiting, logging, and a
+note in STATE.md of what is public. No agent enables a tunnel on its own.
 
 OpenTunnel was evaluated on 2026-12-14: see [OPENTUNNEL.md](OPENTUNNEL.md) (no custom domains on the hosted relay; Tailscale stays the default).
