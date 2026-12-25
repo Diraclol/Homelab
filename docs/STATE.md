@@ -85,3 +85,4 @@ One line per change, oldest first. Details live in the linked docs or the git hi
 | 2026-12-16 | Phase 11: retired Web-Orch (`web.`), FreeLLMAPI (`llm.`) and OpenCode (`opencode.`); replaced by OmniRoute (`omniroute.`), Claude Code and T3. Caddy routes + Gatus endpoints removed; archives in `/var/mnt/storage/archive/2026-12-16-phase11/` |
 | 2026-12-16 | Dashboard: removed web-orch/FreeLLMAPI/OpenCode widgets, added OmniRoute tile; repo/docs/pictures updated to match (this cleanup) |
 | 2026-12-25 | Repo cleanup: docs index, retired docs and units moved out of the way, runbooks probe only live routes; `stacks/sparky` and the backup script re-synced from the host |
+| 2026-12-25 | Gatus checks Sparky (`sparky.` `/healthz`); dashboard screenshot retaken as admin |
