@@ -49,7 +49,7 @@ at home and away. RDP (KRdp) listens on the home LAN and Tailscale (not forwarde
 
 `llamaswap` runs three llama.cpp slots on `127.0.0.1:8090`, one model on the GTX 1050 at a time
 ([stacks/llamaswap](../stacks/llamaswap/README.md), [MODEL-LAB.md](MODEL-LAB.md)). OmniRoute (`omniroute.`, :20128)
-reached llama-swap through the shared llamaswap network for local models; its dashboard live view is on :20132.
+reaches llama-swap over the shared `llamaswap_default` Docker network; its dashboard live view is on :20132.
 
 The Intel iGPU is reserved for video encoding (Sunshine, KRdp); Immich machine learning runs on the CPU.
 
@@ -67,7 +67,7 @@ Guests use a restricted account with browser auto-login; it is reachable only on
 | `duckdns-pin-lan.timer` | keeps the DuckDNS A record on the LAN IP |
 | `sunshine-healthcheck.timer` (user) | restarts Sunshine when its ports or API are dead, or after driver updates when idle |
 | `files-deny-hidden.timer` (user) | re-applies Files' deny rules for new dot-paths every minute |
-| `opencode-serve.service` (user) | Retired 2026-12-16 (phase 11) — file kept in systemd/, server no longer runs |
+| `homelab-config-backup.timer` (user) | nightly config and database backup to the NVMe ([RECOVERY.md](RECOVERY.md#config-backup)) |
 
 Copies and install notes: [systemd/](../systemd/README.md).
 
@@ -80,7 +80,6 @@ Copies and install notes: [systemd/](../systemd/README.md).
 
 ## Retired services (2026-12-16)
 
-Web-Orch (`web.`, :8095), FreeLLMAPI (`llm.`, :8082) and OpenCode (`opencode.`, :4096) were retired. LLM routing
-is now handled by OmniRoute (`omniroute.`, :20128) plus Claude Code and T3. Stack dirs left in place with a
-`RETIRED.md` marker; full archives (stack dirs, opencode config + data) in
-`/var/mnt/storage/archive/2026-12-16-phase11/`. No `rm`, no `down -v`, no image or volume removal.
+Web-Orch (`web.`, :8095), FreeLLMAPI (`llm.`, :8082) and OpenCode (`opencode.`, :4096). OmniRoute now does the LLM
+routing; Claude Code and T3 do the agent work. The old stack directories stay on the host with a `RETIRED.md` marker,
+and full archives are in `/var/mnt/storage/archive/2026-12-16-phase11/`. No volumes or images were deleted.

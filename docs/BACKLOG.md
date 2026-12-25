@@ -11,17 +11,17 @@ with its own checklist; no agent enables a tunnel on its own.
 Trade-off (reviewed 2026-12-14): not necessary today. For: own, portable names; no dependency on the free DuckDNS API
 for certificate renewals; cleaner base if one app is ever published. Against: ~$12-15/year and must be renewed (a
 lapse breaks everything at once); an afternoon of migration (Caddy DNS module, Immich app, bookmarks, Homarr, Gatus,
-Sparky/web-orch URLs, RDP/SSH names); no new features. Do it if DuckDNS renewals fail, an app goes public, or the owner
+Sparky/OmniRoute URLs, RDP/SSH names); no new features. Do it if DuckDNS renewals fail, an app goes public, or the owner
 wants the nicer names. If it happens: keep Caddy, swap only the DNS provider (Caddy + Cloudflare DNS).
 
 ## B2: phone messages and approvals without Tailscale
 
-Status, Gatus alerts and OpenCode approval requests (Allow once / Deny buttons) through a chat bot, so the phone
+Status, Gatus alerts and agent approval requests (Allow once / Deny buttons) through a chat bot, so the phone
 needs no Tailscale when away. Outbound-only (the bot polls the chat service), so nothing is exposed to the internet.
 Candidates: a Discord bot (DMs + buttons) or a Telegram bot (simplest setup); both only listen to the owner's
 account, approvals expire after a few minutes, token stored with the other secrets. Ruled out: WhatsApp (official
 API needs an inbound webhook; unofficial libraries break the ToS) and SMS (paid, inbound webhook). ntfy.sh is alerts
-only. Bridge: OpenCode `/api/event` + `/api/session/*/permission/*/reply`, plus the existing phone forms.
+only. The bridge was designed for OpenCode, retired 2026-12-16, so the approvals half needs a new design.
 
 ## B3: CPU undervolt via the BIOS "Overclocking Lock" (staged 2026-12-09)
 
@@ -42,25 +42,8 @@ reset); `AsusSetupBackup` may restore the old value; re-opens Plundervolt (SGX o
 ## B4: btrfs snapshots of /var/home (user's call)
 
 /var/home is btrfs and snapper is off (`SNAPPER_CONFIGS=""`). `ujust configure-snapshots enable` sets up Bazzite's
-snapper timeline for it: cheap rollback for configs, repos and OpenCode state, on top of the nightly config backup
+snapper timeline for it: cheap rollback for configs and repos, on top of the nightly config backup
 (which lives on the same disk). Needs sudo; check the space it keeps (NVMe ~86 GB free) after a week.
-
-## Other parked items
-
-- **moonlight-web v2.10.0 → v3.x**: optional (TV hardware decode above 720p); pairing is the fragile part, so it gets
-  its own window and a backup of `server/` first.
-- **Immich stats on the dashboard**: needs an Immich API key with `user.read`, created by the owner.
-- **Sunshine**: nothing to do; the portal fix arrives with the next stable Flathub release and the health check
-  restarts Sunshine onto it when idle. Optionally report the moonlight-web pairing findings upstream.
-- **Energy-metering smart plug**: real wattage numbers and a remote power-cycle as a last resort.
-- **VLANs**: when there is a router I control. The LAN IP is hard-coded in DuckDNS, Sunshine CSRF origins,
-  moonlight-web's NAT host, the Tailscale route and bookmarks, so migrate those first.
-- **Security test of the homelab** (e.g. an AI pentest tool pointed only at systems I own): a free weekend.
-
-## Tracked in other repos
-
-- Personal website → Cloudflare: `Diraclol/Diraclol.github.io` → `BACKLOG.md`.
-- web-orch public release: `Diraclol/Web` → `docs/PUBLIC-RELEASE.md`.
 
 ## B5: Nginx Proxy Manager instead of Caddy (considered 2026-12-14, not planned)
 
@@ -113,3 +96,19 @@ Full brief (discovery, candidates, security rules, 18 validation tests, decision
 [IMMICH-REMOTE-ACCESS.md](IMMICH-REMOTE-ACCESS.md). Starts after T3 Code + T3 Connect run on the homelab; the
 homelab agent does the research with no access to photos, media or the database. Until the owner decides, the
 "never expose Immich" rule in PUBLIC-ACCESS.md stays.
+
+## Other parked items
+
+- **moonlight-web v2.10.0 → v3.x**: optional (TV hardware decode above 720p); pairing is the fragile part, so it gets
+  its own window and a backup of `server/` first.
+- **Immich stats on the dashboard**: needs an Immich API key with `user.read`, created by the owner.
+- **Sunshine**: nothing to do; the portal fix arrives with the next stable Flathub release and the health check
+  restarts Sunshine onto it when idle. Optionally report the moonlight-web pairing findings upstream.
+- **Energy-metering smart plug**: real wattage numbers and a remote power-cycle as a last resort.
+- **VLANs**: when there is a router I control. The LAN IP is hard-coded in DuckDNS, Sunshine CSRF origins,
+  moonlight-web's NAT host, the Tailscale route and bookmarks, so migrate those first.
+- **Security test of the homelab** (e.g. an AI pentest tool pointed only at systems I own): a free weekend.
+
+## Tracked in other repos
+
+- Personal website → Cloudflare: `Diraclol/Diraclol.github.io` → `BACKLOG.md`.

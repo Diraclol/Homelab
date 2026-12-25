@@ -4,13 +4,13 @@ services:
     image: sparky:local
     container_name: sparky
     restart: unless-stopped
-    network_mode: host          # binds 127.0.0.1:8097 only; reaches web-orch (8095) and FreeLLMAPI (8082) on loopback
+    network_mode: host          # binds 127.0.0.1:8097 only; the model is the user's own key from Settings (byok.json)
     user: "1000:1000"
     env_file: .env
     environment:
       - SPARKY_DATA=/data
-      - SPARKY_LLM_URL=http://127.0.0.1:8095/v1
-      - SPARKY_LLM_MODEL=web/main
-      - SPARKY_VISION_URL=http://127.0.0.1:8082/v1
+      - SPARKY_LLM_MODEL=           # empty: no web-orch route; chat uses the Settings model only
+      - SPARKY_LLM_FALLBACKS=
+      - SPARKY_VISION_URL=          # empty: photos use the Settings model only
     volumes:
       - /var/mnt/storage/sparky-data:/data

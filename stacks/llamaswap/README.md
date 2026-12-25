@@ -16,28 +16,21 @@ After `local-fast` / `local-deep` unload on their idle ttl, the `keeper` service
 
 Files: `compose.yaml`, `config.yaml` (models, ttl, preload), `keeper.sh`, `cutover.sh`, `rollback.sh`.
 Measurements and the verification of llama-swap behaviour: `~/homelab/docs/MODEL-LAB.md` (section "Three slots:
-llama-swap on 8090"), raw data in `stacks/llamacpp/lab/stage2-swap/`; web-orch questions V1-V6 in
-`~/homelab/docs/archive/LLAMA-SWAP-WEB-ORCH.md` (web-orch retired 2026-12-16).
+llama-swap on 8090"), raw data in `stacks/llamacpp/lab/stage2-swap/`; llama-swap behaviour tests in
+[LLAMA-SWAP-WEB-ORCH.md](../../docs/archive/LLAMA-SWAP-WEB-ORCH.md).
 
 ## Clients
-- OpenAI-compatible: `http://127.0.0.1:8090/v1`, model `local` (unchanged for OpenCode `local/local`, web-orch,
-  anything else). `local-fast` and `local-deep` work the same way when named explicitly.
-- `/v1/models` lists only `local`. The other two are `unlisted: true` on purpose: web-orch's current llama.cpp
-  adapter reads `/props?model=<id>` for every listed model, and llama-swap LOADS a model to answer that, so listing
-  them would make every web-orch discovery cycle swap models. Set `unlisted: false` once web-orch's dispatcher
-  (Web repo `docs/DISPATCHER.md`) is in place, or if a client needs to discover them.
+- OpenAI-compatible: `http://127.0.0.1:8090/v1`, model `local`. OmniRoute reaches it at
+  `http://llamaswap:8080` over the `llamaswap_default` network. `local-fast` and `local-deep` work the same way when named explicitly.
+- `/v1/models` lists only `local`. The other two are `unlisted: true` on purpose: a client that reads
+  `/props?model=<id>` for every listed model makes llama-swap LOAD each one, so listing them would cause swaps during
+  discovery. Name them explicitly instead.
 - Root endpoints that never load or keep a model awake: `/health` (always `OK` from llama-swap), `/running`,
   `/v1/models`, `/metrics` (llama-swap's own), `/api/events` (SSE with model state changes).
   `/props` without `?model=` returns 404; `/slots` and `/models/sse` return 404.
 - Swapping waits for in-flight requests on the old model to finish; requests for the new model queue during the
   load (no 503).
 - A request for `local` while `local-deep` is loaded swaps the deep model out (4 s to load it again warm, 28 s cold).
-- Wired in 2026-12-08: OpenCode provider `local` lists `local/local`, `local/local-fast`, `local/local-deep`
-  (default model stays on the cloud: only `local-deep` passed the OpenCode probation). web-orch reaches `local`
-  through its `llamacpp` provider and the other two through a provider `swap` (kind `openai`, hidden models, used
-  only when a request names `swap/local-fast` or `swap/local-deep`).
-- `opencode run -m local/local` without `--title`: OpenCode's title request runs first on the same single slot, and
-  Qwen3.5-4B can think on it for minutes. Pass `--title`.
 
 ## Operate
 ```bash

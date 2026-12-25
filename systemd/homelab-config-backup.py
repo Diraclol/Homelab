@@ -57,11 +57,17 @@ def stacks_filter(rel, is_dir, size):
 def localbin_filter(rel, is_dir, size):
     return is_dir or size <= 256 * 1024       # scripts; skip big binaries (uv, llmfit, ...)
 
+def sparky_filter(rel, is_dir, size):
+    """Sparky data: database, seed notes and imports; not the progress photos or their thumbnails."""
+    top = rel.split("/")[0]
+    return top not in ("photos", "thumbs")
+
 def sunshine_filter(rel, is_dir, size):
     return not os.path.basename(rel).startswith("sunshine.log")
 
 SOURCES = [  # (absolute root, archive prefix, extra filter)
     (STACKS, "stacks", stacks_filter),
+    ("/var/mnt/storage/sparky-data", "sparky-data", sparky_filter),
     (f"{HOME}/.config/opencode", "home/.config/opencode", None),
     (f"{HOME}/.config/secrets", "home/.config/secrets", None),
     (f"{HOME}/.config/systemd/user", "home/.config/systemd/user", None),

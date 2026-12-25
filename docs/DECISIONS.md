@@ -12,6 +12,9 @@ service to maintain and a publicly reachable server I don't have.
 **DNS-01 wildcard, not per-service HTTP-01.** One certificate, no inbound port 80, and no service is ever exposed to
 get a cert. The A record stays on the private IP; DNS-01 proves control through a TXT record.
 
+**Caddy, not nginx or Nginx Proxy Manager (reviewed 2026-12-14).** The wildcard certificate is the same either way.
+Caddy keeps its config in git and has IP-based gating, `forward_auth` and HTTP/3. NPM keeps its settings in a database.
+
 **Loopback binding in compose, not firewall rules.** Per service, and a firewall zone reset cannot undo it.
 
 **No public exposure.** A tunnel is a separate decision per app, with its own auth design first.
@@ -36,25 +39,23 @@ indexed search across several sources.
 
 ## Agents and LLMs
 
-**OpenCode, with an ask policy.** An earlier always-on agent (Hermes) needed constant hand-holding and once reported
-success for work it never did, so it was removed. OpenCode works on demand, asks on the phone before risky actions,
-and is denied the photo library outright. Measure before building.
+**OmniRoute for routing, Claude Code and T3 for agents (2026-12-16).** They replaced Web-Orch, FreeLLMAPI and OpenCode.
+OmniRoute puts local models (through llama-swap) and hosted ones behind one OpenAI-compatible endpoint, so there is no
+home-grown router to maintain.
+
+**No always-on agent.** An earlier one (Hermes) needed constant hand-holding and once reported success for work it
+never did, so it was removed after a day of measurement. Measure before building.
 
 **Local models go through a probation before they get tools.** A model is trusted with unattended tool use only after
-it passes the OpenCode task test with no false claims ([TOOLCALL-TEST.md](TOOLCALL-TEST.md)).
+it passes the task test with no false claims ([TOOLCALL-TEST.md](TOOLCALL-TEST.md)).
 
-**web-orch is the connector, not a chat app (2026-12-14).** It gives homelab apps and agents one OpenAI-compatible
-endpoint and MCP server in front of local models, Zen and FreeLLMAPI, with per-app keys, failover, roles and receipts,
-and hands tasks to OpenCode. Its desktop app and chat-first UI are dropped: advice happens in a paid assistant on the
-laptop.
+### Superseded on 2026-12-16
 
-**No automatic provider failover in OpenCode; web-orch does it.** Tiers are explicit in OpenCode; web-orch routes and
-fails over between local, Zen and FreeLLMAPI.
-
-**OpenCode stays on the host; a paid assistant drives it from the laptop.** When a paid ChatGPT/Codex plan is used,
-it runs on the laptop (ChatGPT desktop app) and reaches the host over SSH on the tailnet, delegating work with
-`opencode run` (which attaches to the running OpenCode server) or calling web-orch with its own key. The host keeps
-one agent stack, the paid model orchestrates, and free/local models do the volume work. Nothing new is exposed.
+- **OpenCode with an ask policy.** It worked on demand and asked before risky actions.
+- **web-orch as the connector, not a chat app (2026-12-14).** One endpoint and MCP server in front of local models, Zen
+  and FreeLLMAPI, with per-app keys, failover and receipts.
+- **Failover in web-orch, not OpenCode.** Tiers were explicit in OpenCode; web-orch did the routing.
+- **OpenCode on the host, driven from the laptop** by a paid assistant over SSH.
 
 ## Data
 
@@ -63,5 +64,3 @@ one agent stack, the paid model orchestrates, and free/local models do the volum
 **Credentials live in the password manager.** `.env` files on the host are runtime copies; nothing is committed.
 
 **Notion and NotebookLM for coursework, not self-hosted tools.** Schoolwork shouldn't live only on this box.
-
-- 2026-12-14: **Reverse proxy stays Caddy** (not nginx / Nginx Proxy Manager). The wildcard cert is Let's Encrypt via DuckDNS DNS-01 either way; Caddy keeps config in git (agent-managed via the fx504-expose-service skill), IP-based gating, forward_auth and HTTP/3. Public-access options are in [PUBLIC-ACCESS.md](PUBLIC-ACCESS.md) (on hold).

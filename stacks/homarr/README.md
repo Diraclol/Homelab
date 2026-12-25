@@ -26,7 +26,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:7575/boards/home   # 2
 |---|---|
 | Homelab | Clock, Weather (Ottawa), System resources (Glances), app tiles: Dockge, Immich, Sparky, OmniRoute, Sunshine, Files, Moonlight Web, Glances |
 | Status (sidebar) | Health (CPU load + temp, NVMe and SATA disks), Releases (8 tracked projects), Image updates (What's Up Docker), Alerts (ntfy, Gatus down/up) |
-| Models & repos | Repos & links (web-orch/FreeLLMAPI/OpenCode widgets removed 2026-12-16 phase 11; OmniRoute route at https://omniroute.fx504.duckdns.org) |
+| Models & repos | Repos & links |
 | Containers | Containers (admin only, actions hidden), CPU trend (Glances graph) |
 | Notes | Notes (full width) |
 
@@ -34,7 +34,7 @@ Look: One Dark Pro colours, dragon wallpaper (`/var/mnt/storage/docker/stacks/ho
 
 ## Editing
 
-- UI: log in as the admin, then Edit mode. The Assistant (FreeLLMAPI `auto`) opens anywhere with Shift + A; it has no board widget. API: the OpenCode `homarr` skill / `~/.local/bin/homarr-api` (backs up the
+- UI: log in as the admin, then Edit mode. The Assistant (through OmniRoute) opens anywhere with Shift + A; it has no board widget. API: the `homarr` agent skill / `~/.local/bin/homarr-api` (backs up the
   board first; `board.saveBoard` deletes anything you omit).
 - No Immich integration (tried 2026-12-08, removed: not useful). Never add Homarr's llama.cpp widget (it polls endpoints that make llama-swap load models), the Caddy integration
   (unauthenticated admin API) or the Immich album carousel (would show photos on the board).

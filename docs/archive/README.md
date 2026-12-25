@@ -13,6 +13,10 @@ The current docs are one level up.
 | [OPENCODE-REMOTE.md](OPENCODE-REMOTE.md) | phone pairing, push path and the permission-policy test results |
 | [OPENCODE-PSTACK.md](OPENCODE-PSTACK.md) | how pstack was adapted to OpenCode, tests and undo |
 | [opencode-permissions.draft.jsonc](opencode-permissions.draft.jsonc) | reference copy of the applied OpenCode ask policy |
+| [OPENCODE-README.md](OPENCODE-README.md) | the OpenCode setup: models, server, permissions (retired 2026-12-16) |
+| [DESKTOP-CONTROL.md](DESKTOP-CONTROL.md) | letting an OpenCode agent see and drive the desktop (retired 2026-12-16) |
+| [LLAMA-SWAP-WEB-ORCH.md](LLAMA-SWAP-WEB-ORCH.md) | llama-swap behaviour tests done for web-orch |
+| [FREELLMAPI-RANKING.md](FREELLMAPI-RANKING.md) | ranking of the hosted free models |
 | [REPO-EVALUATION.md](REPO-EVALUATION.md) | which LLM-serving repos help on this hardware |
 | [MODEL-RECOMMENDERS.md](MODEL-RECOMMENDERS.md) | model-recommender tools vs the model lab shortlist |
 | [IMMICH-BACKUP-PLAN.md](IMMICH-BACKUP-PLAN.md) | photo backup plan (declined by the owner) |

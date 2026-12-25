@@ -107,6 +107,6 @@ ss -ltn | grep ':3389 '                                        # 0.0.0.0:3389
 journalctl --user -u app-org.kde.krdpserver.service -n 40 --no-pager
 systemctl --user restart app-org.kde.krdpserver.service        # safe, ~1 s
 ```
-- Timeout: Tailscale is off on the client, or you used the LAN IP.
+- Timeout: away from home, Tailscale is off on the client; at home, use the LAN IP.
 - "Unable to listen" in the journal: Tailscale not up yet; systemd retries every 15 s.
 - Connects then closes: portal problem; restart the service and check `plasma-xdg-desktop-portal-kde`.

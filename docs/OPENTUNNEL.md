@@ -21,10 +21,9 @@ company). Install script not run.
 
 ## Decision guidance
 - Default stays **Tailscale**; the rules "no tunnels for homelab services" and "never expose Immich" stand.
-- Reasonable uses: `opencode pair --remote` from the phone without Tailscale (built in, end-to-end encrypted, gated
-  by the OpenCode server password), and short-lived demos of small side apps that have their own auth.
+- Reasonable use: short-lived demos of small side apps that have their own auth.
 - Cloudflare Tunnel is the better fit if a custom domain (`runs-on.dev`), HTTP/2 or SSO without writing auth
   (Cloudflare Access) is needed; Cloudflare then sees plaintext.
 - Mandatory safeguards if used: route to the app's own port, never to Caddy; every routed service enforces its own
-  auth; never tunnel Immich, Homarr, Caddy, LLM APIs (FreeLLMAPI, web-orch, llama-swap) or databases; one profile with
+  auth; never tunnel Immich, Homarr, Caddy, LLM APIs (OmniRoute, llama-swap) or databases; one profile with
   an explicit route list; `opentunnel down` when not in use; don't rely on it for anything critical.

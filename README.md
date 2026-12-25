@@ -1,36 +1,46 @@
 # Homelab
 
 Self-hosted services on one repurposed laptop (Asus TUF FX504: i5-8300H, 24 GB RAM, GTX 1050) running Bazzite, an
-immutable Fedora-based OS. 20 containers in 14 Docker Compose stacks, every service on its own HTTPS hostname with a
+immutable Fedora-based OS. 20 containers in 14 Docker Compose stacks, every web service on its own HTTPS hostname with a
 wildcard Let's Encrypt certificate, reachable from anywhere over Tailscale and from nowhere else.
 
-![Homarr Dashboard](docs/img/homelab-dashboard.jpg)
-![Glances Monitoring](docs/img/homelab-glances.jpg)
-![Immich Photos](docs/img/homelab-immich.jpg)
-![Moonlight Streaming](docs/img/homelab-moonlight.jpg)
-![Files](docs/img/homelab-files.jpg)
-![OmniRoute](docs/img/homelab-omniroute.jpg)
+![Homarr dashboard](docs/img/homelab-dashboard.jpg)
+
+<details>
+<summary>More screenshots: Glances, Immich, Moonlight, Files, OmniRoute</summary>
+
+![Glances host monitoring](docs/img/homelab-glances.jpg)
+![Immich photo library](docs/img/homelab-immich.jpg)
+![Moonlight Web streaming the desktop](docs/img/homelab-moonlight.jpg)
+![FileBrowser Quantum](docs/img/homelab-files.jpg)
+![OmniRoute provider topology](docs/img/homelab-omniroute.jpg)
+
+</details>
 
 ## What runs
 
-| Stack | Service | Purpose |
-|---|---|---|
-| `caddy` | Caddy (custom build) | Reverse proxy, wildcard TLS via DNS-01 |
-| `homarr` | Homarr | Dashboard with live status |
-| `immich` | Immich + Postgres + Valkey + ML | Photo library |
-| `files` | FileBrowser Quantum | File manager with indexed search |
-| `llamaswap` | llama-swap + llama.cpp (CUDA) | Three local LLMs, one loaded on the GPU at a time |
-| `omniroute` | OmniRoute + Redis | LLM routing: local models (llama-swap) via its `/v1` API; proxy and dashboard at `omniroute.` (:20128/20132) |
-| `sparky` | Sparky | Personal lifting/bodyweight coach at `sparky.` |
-| `moonlight-web` | Moonlight Web + Sunshine | Game and desktop streaming to a browser or the TV |
-| `dockge` | Dockge | Compose stack UI |
-| `glances` | Glances | Host monitoring |
-| `gatus` | Gatus | Uptime checks for every route (`status.`), alerts to ntfy |
-| `ntfy` | ntfy | Alert hub (`ntfy.`): down/recovered alerts and backup failures, shown in the Homarr Alerts widget (dashboard only) |
-| `wud` | What's Up Docker | Shows which containers have newer images (watch only) |
-| `socket-proxy` | socket-proxy (wollomatic) | Read-only Docker API for Homarr and WUD; no host port |
+Hostnames are `<name>.fx504.duckdns.org`.
 
-Also on the host: a nightly config + database backup to the NVMe ([RECOVERY](docs/RECOVERY.md#config-backup)) and KRdp (Windows Remote Desktop over Tailscale).
+| Group | Stack | Service | Purpose | Hostname |
+|---|---|---|---|---|
+| Edge | `caddy` | Caddy (custom build) | Reverse proxy, wildcard TLS via DNS-01 | all |
+| Apps | `homarr` | Homarr | Dashboard with live status | `home` |
+| | `immich` | Immich + Postgres + Valkey + ML | Photo library | `photos` |
+| | `files` | FileBrowser Quantum | File manager with indexed search | `files` |
+| | `sparky` | Sparky | Personal lifting and bodyweight coach | `sparky` |
+| | `moonlight-web` | Moonlight Web (Sunshine on the host) | Game and desktop streaming to a browser or the TV | `tv` |
+| LLMs | `llamaswap` | llama-swap + llama.cpp (CUDA) | Three local models, one on the GPU at a time | none |
+| | `omniroute` | OmniRoute + Redis | One `/v1` API in front of local and hosted models | `omniroute` |
+| Operations | `dockge` | Dockge | Compose stack UI | `dockge` |
+| | `glances` | Glances | Host monitoring | `glances` |
+| | `gatus` | Gatus | Uptime checks, alerts to ntfy | `status` |
+| | `ntfy` | ntfy | Alert hub, shown on the dashboard | `ntfy` |
+| | `wud` | What's Up Docker | Lists newer images (watch only) | none |
+| | `socket-proxy` | socket-proxy (wollomatic) ×2 | Read-only Docker API for Homarr and WUD | none |
+
+`stacks/llamacpp` is a 15th directory: the stopped predecessor of `llamaswap`, kept for rollback.
+
+Also on the host: a nightly config + database backup to the NVMe ([RECOVERY](docs/RECOVERY.md#config-backup)) and KRdp (Windows Remote Desktop, LAN and Tailscale).
 
 ## Design
 
@@ -41,17 +51,18 @@ and away. Every container port binds to loopback; only Caddy reaches them. No po
 
 ## Docs
 
+Start with [ARCHITECTURE](docs/ARCHITECTURE.md) for the design and [INCIDENTS](docs/INCIDENTS.md) for the
+problems. The full index, grouped by purpose, is [docs/README.md](docs/README.md).
+
 | Doc | What it covers |
 |---|---|
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Host, names and TLS, remote access, hostnames and ports |
-| [STATE](docs/STATE.md) | What runs right now, plus a one-line changelog |
+| [STATE](docs/STATE.md) | What runs right now, with versions, plus a changelog |
 | [DECISIONS](docs/DECISIONS.md) | Why things are the way they are |
 | [INCIDENTS](docs/INCIDENTS.md) | Every problem: symptom → cause → fix → rule |
 | [RECOVERY](docs/RECOVERY.md) | Quick checks, known non-problems, disaster recovery |
 | [UPDATES](docs/UPDATES.md) | How to update safely and roll back |
 | [BACKLOG](docs/BACKLOG.md) | Parked work |
-| [REMOTE-DESKTOP](docs/REMOTE-DESKTOP.md), [FILES-QUANTUM](docs/FILES-QUANTUM.md), [MODEL-LAB](docs/MODEL-LAB.md) | Service guides |
-| [archive/](docs/archive/README.md) | Dated audits, runbooks and evaluations |
 
 ## Highlights from the incident log
 
@@ -60,8 +71,8 @@ and away. Every container port binds to loopback; only Caddy reaches them. No po
   re-pins the LAN IP.
 - **Streaming worked, but not after a reboot.** Sunshine ran without ever binding its port; a health check now tests
   the socket, not the process.
-- **A test model copied `/` into `/tmp`.** It "proved" an empty-variable bug by running it; agents now ask before
-  destructive commands and experiment in throwaway directories.
+- **A test model copied `/` into `/tmp`.** It "proved" an empty-variable bug by running it; experiments now
+  run in throwaway directories.
 
 ## Secrets
 
@@ -72,6 +83,7 @@ source of truth; `.env` files on the host are runtime copies.
 
 ```
 stacks/<name>/   compose.yaml, .env.example and config per stack
-systemd/         host and user units (battery cap, DNS pin, health checks, OpenCode server)
-docs/            the docs above; docs/img/ for screenshots
+systemd/         host and user units (battery cap, DNS pin, health checks, backup); retired/ for old ones
+tools/           post-reboot health check, undervolt helper
+docs/            living docs; model-lab/ for raw results, archive/ for history, img/ for screenshots
 ```

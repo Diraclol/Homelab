@@ -4,7 +4,7 @@
 
 ```
 Containers up?       docker ps --format '{{.Names}}\t{{.Status}}'
-Every route?         for h in home photos files llm web dockge glances tv stream opencode status ntfy; do
+Every route?         for h in home photos files omniroute sparky dockge glances tv stream status ntfy; do
                        curl -s -o /dev/null -w "$h %{http_code}\n" --resolve $h.fx504.duckdns.org:443:192.168.4.38 \
                          https://$h.fx504.duckdns.org; done          (200/30x; stream 401 = login)
 DNS record right?    dig +short @ns1.duckdns.org fx504.duckdns.org A   → 192.168.4.38
@@ -54,11 +54,12 @@ A Sunshine SIGTRAP coredump is **not** noise: each one is a failed connection at
 directory, newest 7 kept. About 22 MB and 5-7 s per run. A failure posts to ntfy (`fx504-alerts`).
 
 - **In it:** `/var/mnt/storage/docker/stacks/*` (compose, `.env`, config, app data incl. Caddy certs), `~/.config/opencode`,
-  `~/.config/secrets`, `~/.config/systemd/user`, small scripts in `~/.local/bin`, Sunshine config (no logs). From the
+  `~/.config/secrets`, `~/.config/systemd/user`, small scripts in `~/.local/bin`, Sunshine config (no logs),
+  `/var/mnt/storage/sparky-data` (no photos). From the
   model lab only `stacks/llamacpp/lab/**/*.md|json`.
 - **Never in it:** photos (`/var/mnt/storage/immich` is not read; only the immich stack's `compose.yaml`/`.env`), Docker
   images, models, `tmp-lab`, caches, logs.
-- **Databases** (web-orch, homarr, gatus, files, freellmapi, wud, dockge, ntfy): every SQLite file is copied with the SQLite
+- **Databases** (homarr, gatus, files, omniroute, sparky, wud, dockge, ntfy, and what is left of retired stacks): every SQLite file is copied with the SQLite
   online backup API from a read-only connection, then `PRAGMA integrity_check`; `-wal`/`-shm` are left out. The
   manifest lists each DB and its check. Root-only paths (`stacks/caddy/data`, `stacks/caddy/config`) are read by a
   throwaway `alpine` container (read-only mount, no network); the archive is always written by `jguy`.
@@ -70,11 +71,11 @@ Restore (stop the app first; tar keeps paths relative to the archive root):
 cd ~/backups/homelab-configs && sha256sum -c homelab-configs-<stamp>.tar.zst.sha256
 tar --zstd -tvf homelab-configs-<stamp>.tar.zst | less                 # or read the .manifest.txt
 mkdir -p /var/mnt/storage/tmp-lab/restore && tar --zstd -xf homelab-configs-<stamp>.tar.zst \
-  -C /var/mnt/storage/tmp-lab/restore stacks/web-orch          # one stack (or home/.config/opencode, ...)
-docker compose -f /var/mnt/storage/docker/stacks/web-orch/compose.yaml stop
-cp -a /var/mnt/storage/tmp-lab/restore/stacks/web-orch/. /var/mnt/storage/docker/stacks/web-orch/
-rm /var/mnt/storage/docker/stacks/web-orch/data/web.db-wal /var/mnt/storage/docker/stacks/web-orch/data/web.db-shm 2>/dev/null
-docker compose -f /var/mnt/storage/docker/stacks/web-orch/compose.yaml up -d && rm -r /var/mnt/storage/tmp-lab/restore
+  -C /var/mnt/storage/tmp-lab/restore stacks/homarr            # one stack (or home/.config/secrets, ...)
+docker compose -f /var/mnt/storage/docker/stacks/homarr/compose.yaml stop
+cp -a /var/mnt/storage/tmp-lab/restore/stacks/homarr/. /var/mnt/storage/docker/stacks/homarr/
+find /var/mnt/storage/docker/stacks/homarr -name "*.sqlite-wal" -o -name "*.sqlite-shm"   # delete any stale ones listed
+docker compose -f /var/mnt/storage/docker/stacks/homarr/compose.yaml up -d && rm -r /var/mnt/storage/tmp-lab/restore
 ```
 
 Root-owned paths (`stacks/caddy/data`, `dockge/data`) need the copy done by a throwaway container or by the user with
@@ -100,7 +101,7 @@ sudo. Never restore a Caddyfile by replacing the file (single-file bind mount): 
    boot-delay drop-in and the health-check timer. Re-pair Moonlight.
 9. moonlight-web: deploy, re-apply the guest-account and cookie settings from the private notes, then pair admin AND
    guest separately from a clean Sunshine client list.
-10. User units: `files-deny-hidden.timer`, `opencode-serve.service`, `homelab-config-backup.timer`, the KRdp drop-in. Enable lingering
+10. User units: `files-deny-hidden.timer`, `homelab-config-backup.timer`, the KRdp drop-in. Enable lingering
     (`loginctl enable-linger`) so user timers run without a login.
 11. Run the quick checks above.
 

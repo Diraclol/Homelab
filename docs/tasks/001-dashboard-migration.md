@@ -1,5 +1,7 @@
 # Task 001 — Dashboard migration (first job for web-orch + OpenCode)
 
+> Done 2026-12-08: Homarr v2 is the dashboard ([stacks/homarr](../../stacks/homarr/README.md)). The brief below is the original.
+
 **Owner:** OpenCode (build agent), routed through web-orch (`web/auto`), with `/sidequest` for parallel research.
 **Status:** BLOCKED (user's gate, 2026-12-06). Do not start until BOTH are true:
 1. **Best local model found and passing ALL probation tests** — a row in `docs/TOOLCALL-TEST.md` → Results marked PASS for the model

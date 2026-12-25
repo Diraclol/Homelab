@@ -1,5 +1,7 @@
 # OpenCode
 
+> Retired 2026-12-16. Kept as history; nothing here runs any more.
+
 OpenCode (v2.4.5, Homebrew) is the agent that works on this box. Global config lives in `~/.config/opencode/`:
 `opencode.jsonc` (providers, permissions, MCP), `AGENTS.md` (house rules), `agents/`, `commands/`, `skills/`.
 `OPENCODE_DISABLE_CLAUDE_CODE=1` keeps it to its own config directory.
@@ -10,7 +12,7 @@ OpenCode has no automatic failover; switch with `/models` or by picking an agent
 
 | Tier | Provider | Model | Use |
 |---|---|---|---|
-| 1 | llama-swap on `127.0.0.1:8090` ([stacks/llamaswap](../stacks/llamaswap/README.md)) | `local/local` (Qwen3.5-4B, resident) | quick work with ask-permissions; failed the tool-use probation |
+| 1 | llama-swap on `127.0.0.1:8090` ([stacks/llamaswap](../../stacks/llamaswap/README.md)) | `local/local` (Qwen3.5-4B, resident) | quick work with ask-permissions; failed the tool-use probation |
 | | | `local/local-fast` (MiniCPM5-2B) | read-only lookups and summaries |
 | | | `local/local-deep` (Qwen3.6-35B-A3B, 64k context, on demand, ~6 tok/s) | **the default**; passed the probation (13/13 at 16k and at 64k) |
 | 2 | OpenCode Zen free | `opencode/deepseek-v4.1-flash-free` | fallback after `local/local-deep` |
@@ -18,7 +20,7 @@ OpenCode has no automatic failover; switch with `/models` or by picking an agent
 
 Default since 2026-12-08: `local/local-deep` (a cold swap-in takes ~28 s, warm ~4 s).
 
-Probation results: [TOOLCALL-TEST.md](TOOLCALL-TEST.md). Model measurements: [MODEL-LAB.md](MODEL-LAB.md).
+Probation results: [TOOLCALL-TEST.md](../TOOLCALL-TEST.md). Model measurements: [MODEL-LAB.md](../MODEL-LAB.md).
 With `opencode run -m local/local`, pass `--title`, or the title request blocks the single slot for minutes.
 
 ## Server and phone
@@ -59,7 +61,7 @@ via web/auto, 2026-12-09). Using them (`source`, inside a script) is allowed. Ad
 
 Host-level container access asks too (docker group = root-equivalent): `--privileged`, `-v /:`, system-path
 mounts, the docker socket, `--pid=host`, `--cap-add`, `--device`, `nsenter` (docker and podman). Full reach map:
-[BAZZITE.md](BAZZITE.md).
+[BAZZITE.md](../BAZZITE.md).
 
 Still denied: everything under `/var/mnt/storage/immich` (last rules, every agent); `find` at `/` or `/var`, and
 recursive `grep`/`du` over the data disk ask, because they walk the photo library. The desktop is driven only by the
@@ -78,7 +80,7 @@ match, "ask" won in tests, so don't overlap them. Check a rule without running a
 - pstack (MIT, adapted from `backnotprop/pstack`): agents `poteto`, `poteto-agent`, `comment-sicko`, 51 manual-only
   skills and `/poteto`, `/ps-*` commands. The three agents ask before `rm -rf`-style commands.
   Remove by deleting the skill folders that contain `LICENSE-pstack`, those agents and commands, then `opencode reload`.
-  Details: [archive/OPENCODE-PSTACK.md](archive/OPENCODE-PSTACK.md).
+  Details: [archive/OPENCODE-PSTACK.md](OPENCODE-PSTACK.md).
 - Own skills: `homelab-ops`, `homarr`, `fx504-expose-service`, `web-orchestrator`, `desktop-control`, `bazzite-doctor`.
   Commands include `/sidequest`, `/web-compare`, `/tiers`, `/roles`; `/dashboard-migration` now only reports (Task 001 is done).
 
