@@ -56,7 +56,7 @@ If these conflict, explain the trade-offs and the owner chooses which to relax.
 - **Immich Public Proxy:**
   - A separate public interface for sharing, which reduces exposure of the main app.
   - v4.2.0 added chunked uploads for its *visitor upload* feature. That says nothing about native mobile backups.
-  - Compatibility with Immich v3.4.2 must be checked.
+  - Compatibility with Immich v3.4.3 must be checked.
 - **Direct reverse proxy:**
   - Immich officially supports Caddy, Nginx, Traefik and others.
   - It avoids Cloudflare's size limit.

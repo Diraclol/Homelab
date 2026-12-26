@@ -99,6 +99,10 @@ homelab agent does the research with no access to photos, media or the database.
 
 ## Other parked items
 
+- **Immich v3.4.3 → v4.x**: major, one-way without a restore. Update the phone apps to v3 or v4 first, take a fresh dump, set
+  `IMMICH_VERSION` in `.env`, and add `./cache:/cache` to the server volumes. Postgres 14 still works in v4; moving to 19
+  is a separate step and needs the `-upgrade` image. Do not paste the upstream compose file: it publishes 2283 on every
+  interface. Guide: https://immich.app/blog/v4-migration
 - **Immich stats on the dashboard**: needs an Immich API key with `user.read`, created by the owner.
 - **Sunshine**: nothing to do; the portal fix arrives with the next stable Flathub release and the health check
   restarts Sunshine onto it when idle. Optionally report the moonlight-web pairing findings upstream.
