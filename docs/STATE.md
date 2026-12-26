@@ -21,7 +21,7 @@ After changing a live stack, mirror it into `stacks/` and add one line to the ch
 |---|---|---|
 | caddy | `caddy-duckdns:local` (Caddy 2.11.9 + duckdns v0.5.0) | all `*.fx504.duckdns.org` |
 | homarr | `homarr:v2.17.1` | `home.` |
-| immich | server + ML `v3.4.3`, Postgres 14 (VectorChord), Valkey 9 | `photos.` |
+| immich | server + ML `v4.0.1`, Postgres 14 (VectorChord), Valkey 9 | `photos.` |
 | files | `gtstef/filebrowser:2.1.1-stable` | `files.` |
 | llamaswap | `llama-swap:unified-cuda` + keeper | `127.0.0.1:8090` (no route) |
 | omniroute | `cheaperinference/omniroute:3.8.56@sha256:8ec9...` + `redis:8.12.2-alpine` | `omniroute.` (`127.0.0.1:20128/20132`) |
@@ -88,3 +88,4 @@ One line per change, oldest first. Details live in the linked docs or the git hi
 | 2026-12-25 | Gatus checks Sparky (`sparky.` `/healthz`); dashboard screenshot retaken as admin |
 | 2026-12-25 | Container updates: ntfy v2.39.0, WUD 9.11.0, Files 2.1.1, OmniRoute 3.8.56 + Redis 8.12.2, Homarr v2.17.1, Moonlight Web v3.1.1, llama-swap v286, Glances 4.5.11 (stay on 4.x, never 5). Data backups in `/var/mnt/storage/backups/2026-12-25/container-updates/`, old images tagged `rollback-*`. Immich followed separately |
 | 2026-12-25 | Immich v3.4.3 (fixes a critical exiftool upload vulnerability); the version is pinned by `IMMICH_VERSION` in the stack's `.env`, so Dockge's Update alone does not change it. Database dump from before the update in `/var/mnt/storage/backups/immich-3.4.2/` |
+| 2026-12-25 | Immich v4.0.1, Postgres still 14; asset, album, person and face counts unchanged. Pre-upgrade dump, `.env` and compose in `/var/mnt/storage/backups/immich-3.4.3-pre-v4/`, copy in `~/immich-backup/pre-v4/`. Every `rollback-*` image tag removed, including the older Caddy, FreeLLMAPI and Glances ones |
