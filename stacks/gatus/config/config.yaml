@@ -89,6 +89,13 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
       - "[RESPONSE_TIME] < 5000"
+  - name: Sparky
+    <<: *route
+    url: https://sparky.fx504.duckdns.org/healthz
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].ok == true"
+      - "[RESPONSE_TIME] < 5000"
   - name: Status (Gatus)
     <<: *route
     url: https://status.fx504.duckdns.org/
