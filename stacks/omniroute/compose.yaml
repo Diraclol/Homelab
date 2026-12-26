@@ -5,7 +5,7 @@
 name: omniroute
 services:
   redis:
-    image: docker.io/library/redis:8.6.5-alpine
+    image: docker.io/library/redis:8.12.2-alpine
     container_name: omniroute-redis
     restart: unless-stopped
     command: redis-server --save 60 1 --loglevel warning
@@ -20,8 +20,8 @@ services:
       retries: 3
 
   omniroute:
-    # 3.8.55 = latest stable release (2026-12-06); digest from Docker Hub.
-    image: cheaperinference/omniroute:3.8.55@sha256:92329fb56a0bc7f938e6919e53c678f925e88f6f2933de96b8a36373104d1ac1
+    # 3.8.56 = latest stable release (2026-12-24); digest from Docker Hub.
+    image: cheaperinference/omniroute:3.8.56@sha256:8ec985a2da33731839d8c19810cc19736aee9907ef3869800e167918c090aded
     container_name: omniroute
     restart: unless-stopped
     stop_grace_period: 40s

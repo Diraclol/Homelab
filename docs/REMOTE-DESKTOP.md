@@ -40,13 +40,15 @@ at a time. After a KRdp session, if Moonlight shows no picture: `systemctl --use
 
 ## Moonlight Web (`tv.`)
 
-`mrcreativ3001/moonlight-web-stream:v2.10.0` (pinned), `network_mode: host` (WebRTC ICE needs the real interface).
+`mrcreativ3001/moonlight-web-stream:v3.1.1` (pinned), `network_mode: host` (WebRTC ICE needs the real interface).
 Accounts: `admin` and a restricted `guest` role with browser auto-login, so a guest opens one URL and is on the TV.
 The guest/cookie settings cannot be set from the UI and are kept in private notes; re-apply them after a rebuild.
 Each account is its own Moonlight client and is paired separately.
 
 - One stream at a time: a new guest kicks whoever is streaming.
 - No clipboard sync with the guest's machine.
+- v3 (since 2026-12-25): the guest auto-login is `default_user_id` in `server/data.json` (it was in `config.json`), and the
+  Sunshine host must be `127.0.0.1`, not `localhost`: v3 failed to connect by that name, and Sunshine listens on IPv4 only.
 - Never edit `server/data.json` while the container runs; it holds the pairing certificates.
 - Pairing fails more than twice: stop and reset both sides together (INCIDENTS 2026-08-30).
 

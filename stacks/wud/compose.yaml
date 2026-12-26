@@ -5,7 +5,7 @@ name: wud
 # Not published on the host: Homarr reaches it as http://wud:3000 on homarr_default.
 services:
   wud:
-    image: getwud/wud:9.10.1
+    image: getwud/wud:9.11.0
     container_name: wud
     restart: unless-stopped
     user: "1000:1000"

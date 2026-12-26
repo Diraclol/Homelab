@@ -99,8 +99,6 @@ homelab agent does the research with no access to photos, media or the database.
 
 ## Other parked items
 
-- **moonlight-web v2.10.0 → v3.x**: optional (TV hardware decode above 720p); pairing is the fragile part, so it gets
-  its own window and a backup of `server/` first.
 - **Immich stats on the dashboard**: needs an Immich API key with `user.read`, created by the owner.
 - **Sunshine**: nothing to do; the portal fix arrives with the next stable Flathub release and the health check
   restarts Sunshine onto it when idle. Optionally report the moonlight-web pairing findings upstream.
