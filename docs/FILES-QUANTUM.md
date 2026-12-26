@@ -5,7 +5,7 @@ File manager with indexed search at `https://files.fx504.duckdns.org` (the old `
 | | |
 |---|---|
 | Stack | `/var/mnt/storage/docker/stacks/files/` (`compose.yaml`, `config.yaml`, `deny-hidden.py`, `data/`); secret-free copies in `stacks/files/` |
-| Image | `gtstef/filebrowser:2.1.0-stable` (pinned) |
+| Image | `gtstef/filebrowser:2.1.1-stable` (pinned) |
 | Container | `files`, uid `1000:1000`, `127.0.0.1:8086`, `no-new-privileges`, `cap_drop: ALL`, healthcheck on `/health` |
 | State | `data/` (mode 700): `database.sqlite` (users, access rules, JWT key) and `cache/` (search index, thumbnails) |
 | Login | password only; signup and WebDAV off. Credentials in `~/.config/secrets/files.env` (mode 600), re-applied on every start |

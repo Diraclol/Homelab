@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Image | `cheaperinference/omniroute:3.8.55@sha256:9232...` + `redis:8.6.5-alpine` |
+| Image | `cheaperinference/omniroute:3.8.56@sha256:8ec9...` + `redis:8.12.2-alpine` |
 | Containers | `omniroute`, `omniroute-redis` |
 | Ports | `127.0.0.1:20128:20128` (API + dashboard), `127.0.0.1:20132:20132` (live view) |
 | Route | `omniroute.fx504.duckdns.org` via Caddy (`Caddyfile`) |

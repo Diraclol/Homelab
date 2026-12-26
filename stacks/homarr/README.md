@@ -6,7 +6,7 @@ Served at `https://home.fx504.duckdns.org` through Caddy. Setup history: [`docs/
 
 | | |
 |---|---|
-| Image | `ghcr.io/homarr-labs/homarr:v2.16.0` (pinned) |
+| Image | `ghcr.io/homarr-labs/homarr:v2.17.1` (pinned) |
 | Container | `homarr`, port `127.0.0.1:7575` (loopback only; Caddy serves it as `home.`) |
 | Data | `./appdata` (SQLite DB, uploaded icons and wallpaper, generated secrets — never committed) |
 | Secrets | `.env` with `SECRET_ENCRYPTION_KEY` (mode 600, never committed). Widget/integration keys live encrypted in the DB. |

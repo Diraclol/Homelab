@@ -5,7 +5,7 @@ name: ntfy
 # http://127.0.0.1:8088 with a write-only token. Hardened: non-root, read-only rootfs, no capabilities.
 services:
   ntfy:
-    image: binwiederhier/ntfy:v2.38.4
+    image: binwiederhier/ntfy:v2.39.0
     container_name: ntfy
     restart: unless-stopped
     command: serve

@@ -20,18 +20,18 @@ After changing a live stack, mirror it into `stacks/` and add one line to the ch
 | Stack | Image | URL |
 |---|---|---|
 | caddy | `caddy-duckdns:local` (Caddy 2.11.9 + duckdns v0.5.0) | all `*.fx504.duckdns.org` |
-| homarr | `homarr:v2.16.0` | `home.` |
+| homarr | `homarr:v2.17.1` | `home.` |
 | immich | server + ML `v3.4.2`, Postgres 14 (VectorChord), Valkey 9 | `photos.` |
-| files | `gtstef/filebrowser:2.1.0-stable` | `files.` |
+| files | `gtstef/filebrowser:2.1.1-stable` | `files.` |
 | llamaswap | `llama-swap:unified-cuda` + keeper | `127.0.0.1:8090` (no route) |
-| omniroute | `cheaperinference/omniroute:3.8.55@sha256:9232...` + `redis:8.6.5-alpine` | `omniroute.` (`127.0.0.1:20128/20132`) |
+| omniroute | `cheaperinference/omniroute:3.8.56@sha256:8ec9...` + `redis:8.12.2-alpine` | `omniroute.` (`127.0.0.1:20128/20132`) |
 | sparky | `sparky:local` (built from `Diraclol/Sparky`) | `sparky.` (`127.0.0.1:8097`) |
 | dockge | `louislam/dockge:1` | `dockge.` |
 | glances | `glances:ubuntu-4.5.10-full` | `glances.` |
-| moonlight-web | `moonlight-web-stream:v2.10.0` | `tv.` |
+| moonlight-web | `moonlight-web-stream:v3.1.1` | `tv.` |
 | gatus | `twinproduction/gatus:v5.38.0` (host net, 96 MB cap), alerts to ntfy | `status.` (`127.0.0.1:8087`) |
-| ntfy | `binwiederhier/ntfy:v2.38.4` (deny-all auth, 64 MB cap) | `ntfy.` (`127.0.0.1:8088`, LAN/tailnet only) |
-| wud | `getwud/wud:9.10.1` (watch only, 256 MB cap) | no route (Homarr reaches `wud:3000`) |
+| ntfy | `binwiederhier/ntfy:v2.39.0` (deny-all auth, 64 MB cap) | `ntfy.` (`127.0.0.1:8088`, LAN/tailnet only) |
+| wud | `getwud/wud:9.11.0` (watch only, 256 MB cap) | no route (Homarr reaches `wud:3000`) |
 | socket-proxy | `wollomatic/socket-proxy:1.14.0` ×2 (GET-only, 32 MB cap each) | internal networks only |
 
 Outside Docker: Sunshine (flatpak, `stream.`), KRdp (LAN and Tailscale). `stacks/llamacpp` is stopped and kept as the rollback for llamaswap.
@@ -86,3 +86,4 @@ One line per change, oldest first. Details live in the linked docs or the git hi
 | 2026-12-16 | Dashboard: removed web-orch/FreeLLMAPI/OpenCode widgets, added OmniRoute tile; repo/docs/pictures updated to match (this cleanup) |
 | 2026-12-25 | Repo cleanup: docs index, retired docs and units moved out of the way, runbooks probe only live routes; `stacks/sparky` and the backup script re-synced from the host |
 | 2026-12-25 | Gatus checks Sparky (`sparky.` `/healthz`); dashboard screenshot retaken as admin |
+| 2026-12-25 | Container updates: ntfy v2.39.0, WUD 9.11.0, Files 2.1.1, OmniRoute 3.8.56 + Redis 8.12.2, Homarr v2.17.1, Moonlight Web v3.1.1, llama-swap v286. Data backups in `/var/mnt/storage/backups/2026-12-25/container-updates/`, old images tagged `rollback-*`. Not updated: Immich (separate job) and Glances (root-owned stack, needs sudo; 4.5.11 only, never 5) |
