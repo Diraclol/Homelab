@@ -36,8 +36,9 @@ stays pinned. All state lives on the data disk.
 | `status.` | Gatus uptime page | `127.0.0.1:8087` |
 | `ntfy.` | ntfy push alerts (LAN/tailnet clients only) | `127.0.0.1:8088` |
 
-Every published container port binds `127.0.0.1`, so only Caddy (host network) reaches the services and nothing
-bypasses the proxy.
+The upstreams above listen on loopback. Caddy handles private HTTPS.
+[Immich](IMMICH-REMOTE-ACCESS.md) also accepts public requests through a separate Funnel
+that forwards directly to `127.0.0.1:2283`.
 
 ## Remote access
 
@@ -73,8 +74,7 @@ Copies and install notes: [systemd/](../systemd/README.md).
 
 ## Deliberately not here
 
-- No public exposure and no port forwarding. Anything that ever goes public gets its own auth design first
-  ([DOMAIN-MIGRATION.md](DOMAIN-MIGRATION.md)).
+- No router port forwarding. Each public route requires [owner approval](DECISIONS.md#network).
 - No VLANs: the router isn't mine. Loopback binding and the firewall are the interim controls.
 - No photo backup (accepted risk, owner's decision).
 

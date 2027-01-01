@@ -4,15 +4,32 @@ Parked on purpose. Nothing starts without the owner saying so.
 
 ## B1: homelab domain `*.fx504.duckdns.org` → `runs-on.dev`
 
-Plan and rules: [DOMAIN-MIGRATION.md](DOMAIN-MIGRATION.md). Short version: DNS host with a scoped API token, Caddy
-rebuilt with the matching DNS module, DNS stays private (LAN IP, DNS-only), both domains side by side while clients
-move, then DuckDNS is retired. Publishing a single app through a tunnel (maybe OpenTunnel) is a separate decision
-with its own checklist; no agent enables a tunnel on its own.
-Trade-off (reviewed 2026-12-14): not necessary today. For: own, portable names; no dependency on the free DuckDNS API
-for certificate renewals; cleaner base if one app is ever published. Against: ~$12-15/year and must be renewed (a
-lapse breaks everything at once); an afternoon of migration (Caddy DNS module, Immich app, bookmarks, Homarr, Gatus,
-Sparky/OmniRoute URLs, RDP/SSH names); no new features. Do it if DuckDNS renewals fail, an app goes public, or the owner
-wants the nicer names. If it happens: keep Caddy, swap only the DNS provider (Caddy + Cloudflare DNS).
+Keep DuckDNS while renewals work. A custom domain would give portable names at an estimated
+$12–15/year plus migration and renewal work. Keep Caddy and private LAN DNS. The separate
+[Immich Funnel](IMMICH-REMOTE-ACCESS.md) needs no domain migration.
+
+<details>
+<summary>Migration checklist if approved</summary>
+
+Keep the DNS-01 token in Caddy's `.env`, scoped to DNS edits for this zone only.
+Keep domain names in configuration. Run both domains during the transition.
+
+1. Buy or move the domain; add the zone; create the scoped token.
+2. Rebuild Caddy with `caddy-dns/cloudflare` (today: Caddy 2.11.9 + `caddy-dns/duckdns`).
+3. `A *.<domain>` (or `*.home.<domain>`) → `192.168.4.38`, DNS-only. Replace the DuckDNS pin timer with a static
+   DHCP lease or a Cloudflare updater.
+4. Add a second Caddyfile site block with the same routes; validate; reload; test every route with `curl --resolve`.
+5. Update clients: Immich app, OmniRoute clients (base URL), Sparky, Gatus endpoints, Moonlight and browser
+   bookmarks, Homarr tiles, Files.
+6. After a quiet week: remove the DuckDNS site block, pin timer and token.
+
+Regenerate the list of references first:
+```bash
+grep -rIl 'fx504\.duckdns\.org' ~/.claude /var/mnt/storage/docker/stacks --exclude-dir=data --exclude-dir='_archive_*'
+git -C ~/homelab grep -l 'fx504.duckdns.org'
+```
+
+</details>
 
 ## B2: phone messages and approvals without Tailscale
 
@@ -47,9 +64,7 @@ snapper timeline for it: cheap rollback for configs and repos, on top of the nig
 
 ## B5: Nginx Proxy Manager instead of Caddy (considered 2026-12-14, not planned)
 
-NPM is nginx with a web GUI and per-site access lists. Reviewed against Caddy: it would mean rebuilding every route and
-the wildcard certificate, its settings live in a database instead of the git-tracked Caddyfile, and agents can't
-edit/review it as safely. The owner chose to stay with Caddy (DECISIONS). Revisit only if a GUI becomes important.
+[Keep Caddy](DECISIONS.md#network). Revisit only if a GUI becomes important.
 
 ## B6: Bazzite DX with GTX 1050 Pascal support (parked)
 
@@ -79,26 +94,10 @@ Before reconsidering DX:
   which cleared after restarting the user service. If the candidate loses GPU
   support or fails the health checks, return to the known-good deployment.
 
-## B7: Immich remote access without a VPN (Funnel live)
+## B7 — Immich backup verification
 
-2027-01-01 — [Funnel deployed](IMMICH-REMOTE-ACCESS.md) and phone access confirmed.
-Large video background backup over cellular remains unverified. The original brief follows.
-
-Goal: Immich usable like a normal cloud photo service: automatic backups including large videos, browsing,
-original downloads, sharing, from the ThinkPad and phone on any network, without connecting Tailscale first.
-Free or cheap, secure, low-maintenance, ideally no inbound router ports. Candidates to compare:
-- Pangolin Cloud
-- Cloudflare Tunnel plus local direct access (100 MB upload limit)
-- Direct Caddy HTTPS
-- Self-hosted Pangolin or a VPS proxy
-- OpenTunnel
-- Tailscale Funnel
-- Immich Public Proxy as a sharing add-on
-
-Full brief (discovery, candidates, security rules, 18 validation tests, decision matrix):
-[IMMICH-REMOTE-ACCESS.md](IMMICH-REMOTE-ACCESS.md). Starts after T3 Code + T3 Connect run on the homelab; the
-homelab agent does the research with no access to photos, media or the database. Until the owner decides, the
-"never expose Immich" rule in PUBLIC-ACCESS.md stays.
+Phone access works. [Remaining checks](IMMICH-REMOTE-ACCESS.md#verification-record) include
+large video backups over cellular and interrupted transfers.
 
 ## Other parked items
 

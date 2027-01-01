@@ -1,53 +1,28 @@
-# Docs index
+# Homelab guide
 
-Each fact has one home. If two docs disagree, the one listed for that fact wins.
+## Operations
 
-## Living docs
-
-| Doc | Home of |
+| I need to… | Start here |
 |---|---|
-| [STATE](STATE.md) | what runs now: versions, services, known limits, changelog |
-| [ARCHITECTURE](ARCHITECTURE.md) | how it fits together: DNS, TLS, hostnames, ports, host units |
-| [DECISIONS](DECISIONS.md) | why, including decisions that were later superseded |
-| [INCIDENTS](INCIDENTS.md) | problems and the rules they produced |
-| [BACKLOG](BACKLOG.md) | parked work |
+| Check versions, service URLs or known limits | [Current state](STATE.md) |
+| Trace a request or find a port, DNS record or timer | [Architecture](ARCHITECTURE.md) |
+| Restore a service, config or database | [Recovery](RECOVERY.md) · [Incident history](INCIDENTS.md) |
+| Update a container or the host | [Updates](UPDATES.md) · [Bazzite](BAZZITE.md) |
+| Check or disable the public photo endpoint | [Immich and Funnel](IMMICH-REMOTE-ACCESS.md) |
+| Fix streaming, RDP or guest access | [Remote desktop](REMOTE-DESKTOP.md) |
+| Maintain the file manager | [FileBrowser Quantum](FILES-QUANTUM.md) |
 
-## Runbooks
+Stack configuration lives alongside [Caddy](../stacks/caddy/README.md), [Homarr](../stacks/homarr/README.md),
+[llama-swap](../stacks/llamaswap/README.md) and [OmniRoute](../stacks/omniroute/README.md).
 
-| Doc | Use it when |
-|---|---|
-| [RECOVERY](RECOVERY.md) | something is down, or a config needs restoring |
-| [UPDATES](UPDATES.md) | updating the OS or a container |
-| [REMOTE-DESKTOP](REMOTE-DESKTOP.md) | working on Sunshine, Moonlight Web or KRdp |
-| [FILES-QUANTUM](FILES-QUANTUM.md) | working on the file manager |
-| [BAZZITE](BAZZITE.md) | changing anything at the OS level |
+## Local models
 
-Stack-specific notes sit next to the stack: [caddy](../stacks/caddy/README.md), [homarr](../stacks/homarr/README.md),
-[llamaswap](../stacks/llamaswap/README.md), [omniroute](../stacks/omniroute/README.md).
+Start with [model selection and benchmarks](MODEL-LAB.md). For specific questions, see
+[performance limits](PERFORMANCE.md), [tool-call tests](TOOLCALL-TEST.md),
+[digital design simulations](MODEL-LAB-2.md) and [raw results](model-lab/).
 
-## Local model measurements
+## Planning and history
 
-| Doc | What it is |
-|---|---|
-| [MODEL-LAB](MODEL-LAB.md) | which local model runs, and the measurements behind it |
-| [MODEL-LAB-2](MODEL-LAB-2.md) | harder digital-design tasks, graded by simulation |
-| [PERFORMANCE](PERFORMANCE.md) | what limits speed on this laptop |
-| [TOOLCALL-TEST](TOOLCALL-TEST.md) | the test a model had to pass before it got tools |
-| [model-lab/](model-lab/) | raw results |
-
-## Research, nothing decided
-
-| Doc | Question |
-|---|---|
-| [IMMICH-REMOTE-ACCESS](IMMICH-REMOTE-ACCESS.md) | how to reach Immich without a VPN (backlog B7) |
-| [PUBLIC-ACCESS](PUBLIC-ACCESS.md) | ways to publish one service |
-| [OPENTUNNEL](OPENTUNNEL.md) | is OpenTunnel a fit |
-| [DOMAIN-MIGRATION](DOMAIN-MIGRATION.md) | moving off DuckDNS (backlog B1) |
-
-## History
-
-- [archive/](archive/README.md): audits, finished plans and docs for retired services. Not maintained.
-- [tasks/](tasks/): old agent task briefs.
-
-Web-Orch, FreeLLMAPI and OpenCode were retired on 2026-12-16. Older entries in INCIDENTS, DECISIONS, the changelog and
-the model lab still name them because they describe what was true then.
+- [Decisions](DECISIONS.md) explains design choices. [Backlog](BACKLOG.md) tracks deferred work.
+- [Recent changes](STATE.md#changelog) and [2026 changes](archive/CHANGELOG-2026.md) record deployments.
+- [Archive](archive/README.md) and [old task briefs](tasks/) preserve past investigations and retired services.

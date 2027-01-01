@@ -4,14 +4,10 @@ Short "why" entries for choices that could reasonably have gone another way.
 
 ## Network
 
-**Immich-only Funnel exception (2027-01-01).** The owner approved public HTTPS on fx504's
-Tailscale hostname for Immich alone. Use Funnel on 443 directly to `http://127.0.0.1:2283`.
-The shared Caddy listener must remain private. Keep the LAN URL and T3 tunnel unchanged.
-Serve requires a connected client and Cloudflare Free can reject uploads over 100 MB.
-Anyone can reach the login page and API. Immich handles authentication. Keep passwords
-unique and install security updates promptly. Check live state with `tailscale funnel status`.
-To remove this route run `sudo tailscale funnel --https=443 off` and verify status again.
-This exception supersedes the blanket restriction in the December access notes only for this route.
+**[Immich via Funnel](IMMICH-REMOTE-ACCESS.md) (2027-01-01).** The owner approved public access
+to Immich alone. Serve requires Tailscale on the phone. Cloudflare Free can reject uploads over
+100 MB. Funnel keeps TLS termination on fx504 and accepts slower transfers without router changes.
+Immich authenticates visitors. Caddy and the T3 tunnel stay separate.
 
 **Tailscale, not Headscale or NetBird.** Both replace the control server, not the client: same clients, plus a new
 service to maintain and a publicly reachable server I don't have.

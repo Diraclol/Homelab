@@ -5,6 +5,8 @@ The current docs are one level up.
 
 | File | What it is |
 |---|---|
+| [2026 changes](CHANGELOG-2026.md) | Deployments, updates and rollback locations |
+| [Immich brief](https://github.com/Diraclol/Homelab/blob/a437e6bc9517b6a69fdbcd8589a431e5d33afffc/docs/IMMICH-REMOTE-ACCESS.md), [public access](https://github.com/Diraclol/Homelab/blob/a437e6bc9517b6a69fdbcd8589a431e5d33afffc/docs/PUBLIC-ACCESS.md), [OpenTunnel](https://github.com/Diraclol/Homelab/blob/a437e6bc9517b6a69fdbcd8589a431e5d33afffc/docs/OPENTUNNEL.md) | Original research before Funnel went live, preserved in Git |
 | [AUDIT-2026-12.md](AUDIT-2026-12.md) | read-only audit of the host, 2026-12-06 |
 | [HEALTH-2026-12-06.md](HEALTH-2026-12-06.md) | health snapshot before the December update |
 | [UPDATE-RUNBOOK-2026-12.md](UPDATE-RUNBOOK-2026-12.md) | the December 2026 update, step by step (reusable procedure: [../UPDATES.md](../UPDATES.md)) |
