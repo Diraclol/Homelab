@@ -79,7 +79,10 @@ Before reconsidering DX:
   which cleared after restarting the user service. If the candidate loses GPU
   support or fails the health checks, return to the known-good deployment.
 
-## B7: Immich remote access without a VPN (medium priority, research first)
+## B7: Immich remote access without a VPN (Funnel live)
+
+2027-01-01 — [Funnel deployed](IMMICH-REMOTE-ACCESS.md) and phone access confirmed.
+Large video background backup over cellular remains unverified. The original brief follows.
 
 Goal: Immich usable like a normal cloud photo service: automatic backups including large videos, browsing,
 original downloads, sharing, from the ThinkPad and phone on any network, without connecting Tailscale first.

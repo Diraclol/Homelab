@@ -1,7 +1,7 @@
 # Public access without Tailscale: options (researched 2026-12-14)
 
-Goal under consideration: reach Immich (and later a personal tracking app API) from outside the home network
-without Tailscale. **Not decided.** Current rule stays: no public exposure of homelab services, never Immich.
+**Update 2027-01-01.** The owner approved [Immich via Funnel only](IMMICH-REMOTE-ACCESS.md).
+All other services stay private. The December options and recommendations below predate that decision.
 
 ## Proxy: keep Caddy
 - A reverse proxy does TLS, routing, headers and limits. It does not make anything reachable from the internet.

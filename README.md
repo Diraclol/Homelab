@@ -47,7 +47,9 @@ Also on the host: a nightly config + database backup to the NVMe ([RECOVERY](doc
 DNS for the whole domain points at a **private** LAN address, so the hostnames only resolve to something reachable
 on the LAN or over the tailnet. Caddy gets one wildcard certificate through the DNS-01 challenge, so no inbound port
 is ever opened. Tailscale advertises a `/32` route for just this host, so the same names and certificate work at home
-and away. Every container port binds to loopback; only Caddy reaches them. No port forwarding, no public exposure.
+and away. Container ports bind to loopback. [Immich](docs/IMMICH-REMOTE-ACCESS.md) also has a
+public HTTPS route through Tailscale Funnel directly to its loopback port. Caddy stays private.
+Neither route requires router port forwarding.
 
 ## Docs
 

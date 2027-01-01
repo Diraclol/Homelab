@@ -1,9 +1,19 @@
 # Immich remote access without a VPN (backlog B7, brief written 2026-12-16)
 
-**Status:** backlog, research and validation required. **Priority:** medium. Starts after the AI ecosystem is
-operational (T3 Code + T3 Connect on the homelab); then it is delegated to the homelab agent as a research task.
-**Nothing in this file is approved for implementation.** Current rule stays in force until the owner decides
-otherwise: no public exposure of homelab services, never Immich ([PUBLIC-ACCESS.md](PUBLIC-ACCESS.md)).
+**Update 2027-01-01.** The owner approved the [Immich-only Funnel exception](DECISIONS.md#network).
+Funnel was started with `sudo tailscale funnel --bg --https=443 http://127.0.0.1:2283`.
+Use the HTTPS root printed by `tailscale funnel status` in the mobile app. Keep
+`https://photos.fx504.duckdns.org` as the home Wi-Fi URL. Never proxy to the shared Caddy site.
+
+The owner confirmed the phone is using Funnel. With Tailscale off on a separate client,
+HTTPS, mobile discovery, server ping and the anonymous account check all passed.
+
+To repeat the checks, turn off Tailscale on the client. Check `/.well-known/immich` for the API path,
+`/api/server/ping` for pong and `/api/users/me` for HTTP 401 without credentials.
+From the phone, test a synthetic photo and a video over 100 MB over cellular and confirm
+background backup completes. Check the hostname on newly created share links before sending.
+
+The December research brief below is historical. Other public endpoints remain unapproved.
 
 ## Goal
 
